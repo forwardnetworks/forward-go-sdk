@@ -25,6 +25,11 @@ type endpoint struct {
 	Route    string   `json:"route"`
 	Symbols  []string `json:"symbols"`
 	Coverage string   `json:"coverage"`
+	// API is the label TestPublishedAPILabels computes (published, experimental,
+	// preview, mixed or unverified); APIExperimental marks a mixed route whose
+	// published requests include an Experimental operation.
+	API             string `json:"api"`
+	APIExperimental bool   `json:"api_experimental"`
 }
 
 func main() {
@@ -95,11 +100,30 @@ func writeMarkdown(path string, input manifest) error {
 	fmt.Fprintf(&out, "This file is generated from `coverage_manifest.json`; run `go generate ./...` to refresh it. The manifest was derived from %s.\n\n", input.DerivedFrom)
 	fmt.Fprintf(&out, "Current inventory: **%d semantic call sites**, **%d distinct normalized method+route pairs**, **%d COVERED**, **0 PARTIAL**, **0 MISSING**.\n\n", input.SemanticCallSites, input.DistinctMethodRoutes, input.DistinctMethodRoutes)
 	out.WriteString("The inventory becomes stale when the consumer adds, removes, or changes a Forward wire call. Run `go run ./cmd/skyforge-coverage -audit /path/to/skyforge/docs/forward-api-sdk-migration-audit.md` to diff the audited route set. The command fails when its audit input is missing.\n\n")
-	out.WriteString("| Method | Normalized route | Typed SDK symbol(s) | Class |\n|---|---|---|---|\n")
+	out.WriteString(apiLabelsText)
+	out.WriteString("| Method | Normalized route | Typed SDK symbol(s) | Class | API |\n|---|---|---|---|---|\n")
 	for _, endpoint := range input.Endpoints {
-		fmt.Fprintf(&out, "| %s | `%s` | `%s` | %s |\n", endpoint.Method, strings.ReplaceAll(endpoint.Route, "|", "\\|"), strings.Join(endpoint.Symbols, "`, `"), endpoint.Coverage)
+		fmt.Fprintf(&out, "| %s | `%s` | `%s` | %s | %s |\n", endpoint.Method, strings.ReplaceAll(endpoint.Route, "|", "\\|"), strings.Join(endpoint.Symbols, "`, `"), endpoint.Coverage, apiCell(endpoint))
 	}
 	return os.WriteFile(path, out.Bytes(), 0o644)
+}
+
+// apiLabelsText says what the API column's labels mean. Each route is labelled by machine from the requests the tests
+// record, so the text says what a label proves and what it does not.
+const apiLabelsText = "The API column says how each route's requests stand against Forward's published API, the operations in `api/apis/*.yaml` of the released 26.11 build (`testdata/published_api.txt`). `TestPublishedAPILabels` computes it from every request the tests record for the route's symbols (the wire goldens and the argument table in `published_api_test.go`):\n\n" +
+	"- `published`: every recorded request matches a published operation that is not tagged Experimental.\n" +
+	"- `experimental`: every recorded request matches a published operation, and at least one of them is tagged Experimental, which Forward describes as an operation whose contract may change without a deprecation period, that is without notice.\n" +
+	"- `preview`: no recorded request matches a published operation. These requests are not in Forward's published 26.11 files: their shape was taken from the appserver's controllers or from consumer usage, and it may change without notice.\n" +
+	"- `mixed`: some recorded requests match a published operation and some do not (typically an extra parameter the published operation does not declare). The cell reads `mixed (includes experimental)` when a matching operation is tagged Experimental.\n" +
+	"- `unverified`: no request could be recorded for the route, so it was not classified; `testdata/label_unrecorded.txt` gives the reason.\n\n" +
+	"A label covers the requests the tests record, not values they never send: a parameter value no test sends was not checked.\n\n"
+
+// apiCell is the API column's cell for an entry.
+func apiCell(e endpoint) string {
+	if e.APIExperimental {
+		return "mixed (includes experimental)"
+	}
+	return e.API
 }
 
 func must(err error) {

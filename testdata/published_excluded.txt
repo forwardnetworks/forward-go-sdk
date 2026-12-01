@@ -1,0 +1,2 @@
+# Published operations the SDK does not send, one per line: <operation id> TAB <reason>.
+getLatestProcessedSnapshot	deprecated by Forward: "Deprecated for removal in release 26.12"; network-snapshots.yaml says to list the network's snapshots with ?state=PROCESSED&limit=1 instead

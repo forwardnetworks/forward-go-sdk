@@ -1,0 +1,2 @@
+# Manifest entries for which no request is recorded: <METHOD> TAB <route> TAB <reason>. They are labelled unverified.
+POST	/login/saml2/sso/{registrationId}	Browser.SAMLAssertionConsumer sends nothing without a form field SAMLResponse, which the wire golden's synthesized url.Values does not carry, and it refuses any principal but the browser one, while the argument table runs only the per-user principal

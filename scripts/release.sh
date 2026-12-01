@@ -30,7 +30,7 @@ for remote in "${remotes[@]}"; do
 done
 if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then echo "tag ${tag} already exists locally" >&2; exit 1; fi
 
-scripts/release-check.sh
+ROUTECHECK=1 scripts/release-check.sh
 
 # A push that would be refused must fail here, before a local tag exists.
 for remote in "${remotes[@]}"; do

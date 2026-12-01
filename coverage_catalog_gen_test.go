@@ -133,6 +133,12 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"Aliases.Deactivate": {
 		{Method: "DELETE", Route: "/api/snapshots/{snapshotId}/aliases/{name}"},
 	},
+	"Aliases.DeactivateAll": {
+		{Method: "DELETE", Route: "/api/snapshots/{snapshotId}/aliases"},
+	},
+	"Aliases.DeactivateMany": {
+		{Method: "DELETE", Route: "/api/snapshots/{snapshotId}/aliases"},
+	},
 	"Aliases.Get": {
 		{Method: "GET", Route: "/api/snapshots/{snapshotId}/aliases/{name}"},
 	},
@@ -309,6 +315,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"Checks.Update": {
 		{Method: "PATCH", Route: "/api/snapshots/{snapshotId}/checks/{checkId}"},
 	},
+	"ClassicDevices.AddMany": {
+		{Method: "POST", Route: "/api/networks/{networkId}/classic-devices"},
+	},
 	"ClassicDevices.ConnTypes": {
 		{Method: "GET", Route: "/api/deviceConnTypes"},
 	},
@@ -324,6 +333,12 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"ClassicDevices.Delete": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/classic-devices/{deviceName}"},
+	},
+	"ClassicDevices.DeleteAll": {
+		{Method: "POST", Route: "/api/networks/{networkId}/classic-devices"},
+	},
+	"ClassicDevices.DeleteMany": {
+		{Method: "POST", Route: "/api/networks/{networkId}/classic-devices"},
 	},
 	"ClassicDevices.Get": {
 		{Method: "GET", Route: "/api/networks/{networkId}/classic-devices/{deviceName}"},
@@ -561,6 +576,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"ControllerManagedSetups.DeleteManagedDevice": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/controller-managed-setups/{setupName}/managed-devices/{name}"},
 	},
+	"ControllerManagedSetups.DeleteMany": {
+		{Method: "POST", Route: "/api/networks/{networkId}/controller-managed-setups"},
+	},
 	"ControllerManagedSetups.List": {
 		{Method: "GET", Route: "/api/networks/{networkId}/controller-managed-setups"},
 	},
@@ -576,14 +594,32 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"ControllerManagedSetups.PatchManagedDevice": {
 		{Method: "PATCH", Route: "/api/networks/{networkId}/controller-managed-setups/{setupName}/managed-devices/{name}"},
 	},
+	"ControllerManagedSetups.PatchMany": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/controller-managed-setups"},
+	},
 	"ControllerManagedSetups.Test": {
 		{Method: "POST", Route: "/api/networks/{networkId}/controller-managed-setups"},
+	},
+	"ControllerManagedSetups.TestController": {
+		{Method: "POST", Route: "/api/networks/{networkId}/controller-managed-setups/{setupName}/controllers/{name}"},
+	},
+	"ControllerManagedSetups.TestManagedDevice": {
+		{Method: "POST", Route: "/api/networks/{networkId}/controller-managed-setups/{setupName}/managed-devices/{name}"},
+	},
+	"ControllerManagedSetups.TestSetup": {
+		{Method: "POST", Route: "/api/networks/{networkId}/controller-managed-setup-tests"},
 	},
 	"Credentials.CreateCLI": {
 		{Method: "POST", Route: "/api/networks/{networkId}/cli-credentials"},
 	},
+	"Credentials.CreateCLIMany": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/cli-credentials"},
+	},
 	"Credentials.CreateHTTP": {
 		{Method: "POST", Route: "/api/networks/{networkId}/http-credentials"},
+	},
+	"Credentials.CreateHTTPMany": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/http-credentials"},
 	},
 	"Credentials.CreateOrgHTTP": {
 		{Method: "POST", Route: "/api/http-credentials"},
@@ -780,8 +816,20 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"DeviceTags.AddBatchToAt": {
 		{Method: "POST", Route: "/api/networks/{networkId}/device-tags"},
 	},
+	"DeviceTags.AddTagTo": {
+		{Method: "POST", Route: "/api/networks/{networkId}/device-tags/{tagName}"},
+	},
+	"DeviceTags.Create": {
+		{Method: "POST", Route: "/api/networks/{networkId}/device-tags"},
+	},
 	"DeviceTags.DeleteTag": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/device-tags/{tagName}"},
+	},
+	"DeviceTags.GetTag": {
+		{Method: "GET", Route: "/api/networks/{networkId}/device-tags/{tagName}"},
+	},
+	"DeviceTags.GetTagWithDevices": {
+		{Method: "GET", Route: "/api/networks/{networkId}/device-tags/{tagName}"},
 	},
 	"DeviceTags.List": {
 		{Method: "GET", Route: "/api/networks/{networkId}/device-tags"},
@@ -789,10 +837,19 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"DeviceTags.ListAt": {
 		{Method: "GET", Route: "/api/networks/{networkId}/device-tags"},
 	},
+	"DeviceTags.RemoveAllFrom": {
+		{Method: "POST", Route: "/api/networks/{networkId}/device-tags"},
+	},
 	"DeviceTags.RemoveBatchFrom": {
 		{Method: "POST", Route: "/api/networks/{networkId}/device-tags"},
 	},
 	"DeviceTags.RemoveBatchFromAt": {
+		{Method: "POST", Route: "/api/networks/{networkId}/device-tags"},
+	},
+	"DeviceTags.RemoveTagFrom": {
+		{Method: "POST", Route: "/api/networks/{networkId}/device-tags/{tagName}"},
+	},
+	"DeviceTags.ReplaceAllFor": {
 		{Method: "POST", Route: "/api/networks/{networkId}/device-tags"},
 	},
 	"DeviceTags.UpdateTag": {
@@ -961,6 +1018,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"Endpoints.AssessCLICommands": {
 		{Method: "POST", Route: "/api/approved-cli-commands"},
 	},
+	"Endpoints.Create": {
+		{Method: "POST", Route: "/api/networks/{networkId}/endpoints"},
+	},
 	"Endpoints.CreateProfile": {
 		{Method: "POST", Route: "/api/endpoint-profiles"},
 	},
@@ -970,8 +1030,14 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"Endpoints.Delete": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/endpoints/{name}"},
 	},
+	"Endpoints.DeleteMany": {
+		{Method: "POST", Route: "/api/networks/{networkId}/endpoints"},
+	},
 	"Endpoints.DeleteProfile": {
 		{Method: "DELETE", Route: "/api/endpoint-profiles/{profileId}"},
+	},
+	"Endpoints.Get": {
+		{Method: "GET", Route: "/api/networks/{networkId}/endpoints/{endpointName}"},
 	},
 	"Endpoints.GetProfile": {
 		{Method: "GET", Route: "/api/endpoint-profiles/{profileId}"},
@@ -987,6 +1053,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"Endpoints.Patch": {
 		{Method: "PATCH", Route: "/api/networks/{networkId}/endpoints/{name}"},
+	},
+	"Endpoints.PatchMany": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/endpoints"},
 	},
 	"Endpoints.UpdateApprovedCLICommands": {
 		{Method: "POST", Route: "/api/approved-cli-commands"},
@@ -1276,6 +1345,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"Locations.Create": {
 		{Method: "POST", Route: "/api/networks/{networkId}/locations"},
 	},
+	"Locations.CreateAll": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/locations"},
+	},
 	"Locations.CreateCluster": {
 		{Method: "POST", Route: "/api/networks/{networkId}/locations/{locationId}/clusters"},
 	},
@@ -1288,6 +1360,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"Locations.Get": {
 		{Method: "GET", Route: "/api/networks/{networkId}/locations/{locationId}"},
 	},
+	"Locations.GetCluster": {
+		{Method: "GET", Route: "/api/networks/{networkId}/locations/{locationId}/clusters/{clusterName}"},
+	},
 	"Locations.List": {
 		{Method: "GET", Route: "/api/networks/{networkId}/locations"},
 	},
@@ -1299,6 +1374,12 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"Locations.PatchCluster": {
 		{Method: "PATCH", Route: "/api/networks/{networkId}/locations/{locationId}/clusters/{clusterName}"},
+	},
+	"Locations.PatchMany": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/locations"},
+	},
+	"Locations.ReplaceClusters": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/locations/{locationId}/clusters"},
 	},
 	"NQE.ACLCounts": {
 		{Method: "POST", Route: "/api/nqe"},
@@ -1481,6 +1562,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"Networks.PathsBulk": {
 		{Method: "POST", Route: "/api/networks/{networkId}/paths-bulk"},
+	},
+	"Networks.PathsBulkSeq": {
+		{Method: "POST", Route: "/api/networks/{networkId}/paths-bulk-seq"},
 	},
 	"Networks.PreviewSnapshotRetention": {
 		{Method: "POST", Route: "/api/networks/{networkId}/snapshotRetentionPolicy/trigger"},
@@ -2167,6 +2251,14 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SoftwareCentral.ListForwardApplianceOVAs": {
 		{Method: "GET", Route: "/api/deployment-artifacts"},
 	},
+	"SyntheticNodes.AddConnection": {
+		{Method: "POST", Route: "/api/networks/{networkId}/internet-node/connections"},
+		{Method: "POST", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}/connections"},
+		{Method: "POST", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}/connections"},
+	},
+	"SyntheticNodes.AddL2Connection": {
+		{Method: "POST", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}/connections"},
+	},
 	"SyntheticNodes.Backdate": {
 		{Method: "POST", Route: "/api/networks/{networkId}/adjacent-networks"},
 		{Method: "POST", Route: "/api/networks/{networkId}/internet-node"},
@@ -2184,14 +2276,38 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 		{Method: "POST", Route: "/api/networks/{networkId}/l2-vpns"},
 		{Method: "POST", Route: "/api/networks/{networkId}/l3-vpns"},
 	},
+	"SyntheticNodes.Connections": {
+		{Method: "GET", Route: "/api/networks/{networkId}/internet-node/connections"},
+		{Method: "GET", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}/connections"},
+		{Method: "GET", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}/connections"},
+	},
 	"SyntheticNodes.Delete": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/adjacent-networks/{adjacentNetworkName}"},
 		{Method: "DELETE", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}"},
 		{Method: "DELETE", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}"},
 		{Method: "DELETE", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}"},
 	},
+	"SyntheticNodes.DeleteAllConnections": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/internet-node/connections"},
+		{Method: "DELETE", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}/connections"},
+		{Method: "DELETE", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}/connections"},
+	},
+	"SyntheticNodes.DeleteAllL2Connections": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}/connections"},
+	},
+	"SyntheticNodes.DeleteConnections": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/internet-node/connections"},
+		{Method: "DELETE", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}/connections"},
+		{Method: "DELETE", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}/connections"},
+	},
+	"SyntheticNodes.DeleteEncryptor": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/encryptors/{deviceName}"},
+	},
 	"SyntheticNodes.DeleteIntranetNode": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}"},
+	},
+	"SyntheticNodes.DeleteL2Connections": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}/connections"},
 	},
 	"SyntheticNodes.DeleteL3VPN": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}"},
@@ -2202,6 +2318,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 		{Method: "GET", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}"},
 		{Method: "GET", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}"},
 		{Method: "GET", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}"},
+	},
+	"SyntheticNodes.GetEncryptor": {
+		{Method: "GET", Route: "/api/networks/{networkId}/encryptors/{deviceName}"},
 	},
 	"SyntheticNodes.GetInternetNode": {
 		{Method: "GET", Route: "/api/networks/{networkId}/internet-node"},
@@ -2215,11 +2334,17 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SyntheticNodes.InternetConnectionSuggestions": {
 		{Method: "GET", Route: "/api/networks/{networkId}/internet-node/connection-suggestions"},
 	},
+	"SyntheticNodes.L2Connections": {
+		{Method: "GET", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}/connections"},
+	},
 	"SyntheticNodes.List": {
 		{Method: "GET", Route: "/api/networks/{networkId}/adjacent-networks"},
 		{Method: "GET", Route: "/api/networks/{networkId}/intranet-nodes"},
 		{Method: "GET", Route: "/api/networks/{networkId}/l2-vpns"},
 		{Method: "GET", Route: "/api/networks/{networkId}/l3-vpns"},
+	},
+	"SyntheticNodes.ListEncryptors": {
+		{Method: "GET", Route: "/api/networks/{networkId}/encryptors"},
 	},
 	"SyntheticNodes.ListIntranetNodes": {
 		{Method: "GET", Route: "/api/networks/{networkId}/intranet-nodes"},
@@ -2227,10 +2352,16 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SyntheticNodes.ListL3VPNs": {
 		{Method: "GET", Route: "/api/networks/{networkId}/l3-vpns"},
 	},
+	"SyntheticNodes.PatchEncryptor": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/encryptors/{deviceName}"},
+	},
 	"SyntheticNodes.Put": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/internet-node"},
 		{Method: "PUT", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}"},
 		{Method: "PUT", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}"},
+	},
+	"SyntheticNodes.PutEncryptor": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/encryptors/{deviceName}"},
 	},
 	"SyntheticNodes.PutInternetNode": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/internet-node"},
@@ -2238,8 +2369,23 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SyntheticNodes.PutIntranetNode": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}"},
 	},
+	"SyntheticNodes.PutL2VPN": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}"},
+	},
 	"SyntheticNodes.PutL3VPN": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}"},
+	},
+	"SyntheticNodes.ReplaceEncryptors": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/encryptors"},
+	},
+	"SyntheticNodes.ReplaceIntranetNodes": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/intranet-nodes"},
+	},
+	"SyntheticNodes.ReplaceL2VPNs": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/l2-vpns"},
+	},
+	"SyntheticNodes.ReplaceL3VPNs": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/l3-vpns"},
 	},
 	"SyntheticNodes.SetInternetExcludedSubnets": {
 		{Method: "PATCH", Route: "/api/networks/{networkId}/internet-node"},
@@ -2431,6 +2577,18 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"Version.Reachable": {
 		{Method: "GET", Route: "/api/version"},
 	},
+	"Vulnerabilities.Analyses": {
+		{Method: "GET", Route: "/api/networks/{networkId}/vulnerabilities/{cveId}/analyses"},
+	},
+	"Vulnerabilities.Analysis": {
+		{Method: "GET", Route: "/api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os}"},
+	},
+	"Vulnerabilities.AppendAnalysisRule": {
+		{Method: "POST", Route: "/api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os}/rules"},
+	},
+	"Vulnerabilities.DeleteAnalysis": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os}"},
+	},
 	"Vulnerabilities.DetectionLogic": {
 		{Method: "GET", Route: "/api/cves/{cveId}/detection-logic"},
 	},
@@ -2445,6 +2603,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"Vulnerabilities.ListDevices": {
 		{Method: "GET", Route: "/api/networks/{networkId}/device-vulnerabilities"},
+	},
+	"Vulnerabilities.PutAnalysis": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os}"},
 	},
 	"WanCircuits.Backdate": {
 		{Method: "POST", Route: "/api/networks/{networkId}/wan-circuits"},

@@ -174,6 +174,15 @@ func retryable(req *http.Request, resp *http.Response, err error, refusedOnly, n
 	if req.Context().Err() != nil {
 		return false
 	}
+	if createOnceCall(req.Context()) {
+		// A request that creates and would answer 409 to its own repeat (see withCreateOnce) is repeated only when it
+		// provably never reached Forward's handler: a 429, or a failure to obtain a connection. Not after a 503, which
+		// can follow work that started, nor after any other failure, whatever WithIdempotent says.
+		if err != nil {
+			return !isPermanent(err) && !refusedOnly && notConnected
+		}
+		return resp.StatusCode == http.StatusTooManyRequests
+	}
 	if err != nil {
 		// A transport that says its refusal is final (see ErrPermanent) is
 		// believed over every other rule: repeating cannot change the answer.
@@ -353,6 +362,21 @@ func WithIdempotent(ctx context.Context) context.Context {
 
 func idempotentCall(ctx context.Context) bool {
 	marked, _ := ctx.Value(idempotentKey{}).(bool)
+	return marked
+}
+
+type createOnceKey struct{}
+
+// withCreateOnce marks a request that creates and would answer 409 to its own repeat (Locations.CreateAll, a PUT that Forward
+// refuses once the network has any location). The policy then resends it only after a 429 or a failure to obtain a
+// connection, even when the caller asserts idempotence, because any other retry could turn a create that happened into a
+// reported 409. It never adds a retry; it only removes some. It is private: no caller can set it.
+func withCreateOnce(ctx context.Context) context.Context {
+	return context.WithValue(ctx, createOnceKey{}, true)
+}
+
+func createOnceCall(ctx context.Context) bool {
+	marked, _ := ctx.Value(createOnceKey{}).(bool)
 	return marked
 }
 

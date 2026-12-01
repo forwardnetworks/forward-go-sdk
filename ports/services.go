@@ -105,13 +105,24 @@ type Networks interface {
 	// port) fails the WHOLE request with a 400 naming it; only a problem found while searching (a device not in the snapshot, a compute
 	// error) becomes a per-query failure. Each result is a path search response like Networks.Paths returns, with ReturnPathInfo filled in
 	// when MaxReturnPathResults is above zero (always empty for a multicast query), or a failure for that query alone (see PathBulkResult).
-	// A matrix of A to B and B to A searches is two queries per pair. The whole body is read before PathsBulk returns; Forward's
-	// streaming variant (paths-bulk-seq) is not wrapped.
+	// A matrix of A to B and B to A searches is two queries per pair. The whole body is read before PathsBulk returns; PathsBulkSeq
+	// reads Forward's streaming variant (paths-bulk-seq).
 	//
 	// This is a read sent as a POST, so a retry policy resends it only after a 429 or 503 or a failure to connect; wrap the context in
 	// WithIdempotent to also resend it after a gateway error or a lost connection, bearing in mind that Forward is probably still
 	// computing the first attempt.
 	PathsBulk(ctx context.Context, networkID string, queries []PathQuery, options PathBulkOptions) ([]PathBulkResult, *Response, error)
+
+	// PathsBulkSeq runs the same bulk path search as PathsBulk but reads Forward's json-seq response record by record, giving
+	// each result to fn in order as it arrives, without holding the whole body. It stops at the first error fn returns, or at
+	// the first record that does not decode, and returns that error. ctx bounds the call. The client's request timeout does not
+	// bound the whole stream: until the first byte of the response body (response headers do not count) the wait is bounded as
+	// PathsBulk bounds its whole response for the same request, and after that the client's request timeout bounds each wait
+	// for the next byte. Once a record has been delivered the request is never sent again. A stream that ends with fewer
+	// results than queries is an error. Unlike PathsBulk it does not check each query's fields: Forward answers 400.
+	// Published getPathsBulkSeq: POST /api/networks/{networkId}/paths-bulk-seq, with options.SnapshotID as snapshotId.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	PathsBulkSeq(ctx context.Context, networkID string, queries []PathQuery, options PathBulkOptions, fn func(PathBulkResult) error) (*Response, error)
 
 	// PreviewSnapshotRetention lists the snapshots the network's retention policy
 	// would delete if the cleanup ran now, and deletes NOTHING: the request always
@@ -292,6 +303,22 @@ type ClassicDevices interface {
 	// sends {} when no classic device of those types exists), so read it with a lookup. Globs match ignoring case. Globs and connTypes must be non-empty,
 	// and no glob blank.
 	ResolveGlobs(ctx context.Context, networkID string, globs []string, connTypes []string) (map[string][]string, *Response, error)
+
+	// AddMany adds new classic devices in one request. Published addClassicDevices: POST
+	// /api/networks/{networkId}/classic-devices?action=addBatch with a JSON list of devices.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	AddMany(ctx context.Context, networkID string, devices []NewClassicDevice) (*Response, error)
+
+	// DeleteMany DELETES the named classic devices. An empty list, or an empty name in it, is refused and nothing is sent;
+	// DeleteAll is the only method that deletes every classic device. Published deleteClassicDevices: POST
+	// /api/networks/{networkId}/classic-devices?action=deleteBatch with {"names": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteMany(ctx context.Context, networkID string, names []string) (*Response, error)
+
+	// DeleteAll DELETES EVERY classic device of the network. Published deleteAllClassicDevices: POST
+	// /api/networks/{networkId}/classic-devices?action=deleteAll.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteAll(ctx context.Context, networkID string) (*Response, error)
 }
 
 // ControllerManagedSetups is the ControllerManagedSetups API family: what Client.ControllerManagedSetups sends. A method may be added in any release; a type that implements this
@@ -334,6 +361,38 @@ type ControllerManagedSetups interface {
 	// .../controller-managed-setups/{setup}/managed-devices/{name}, deleteManagedDevice, DELETE_COLLECTION_SOURCES, 204). Removing the
 	// last managed device is a 400, as for DeleteController; a 404 is success. Preview.
 	DeleteManagedDevice(ctx context.Context, networkID string, setupName string, deviceName string) (*Response, error)
+
+	// PatchMany applies ONE update to every controller and managed device that selection names, by device name or by setup
+	// name; selected names that match no device are ignored. Published patchControllersAndManagedDevices: PATCH
+	// /api/networks/{networkId}/controller-managed-setups with the selection's names and setupNames and {"update": ...}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	PatchMany(ctx context.Context, networkID string, selection ControllerAndManagedDeviceSelection, update ControllerManagedDevicesUpdate) (*Response, error)
+
+	// DeleteMany DELETES what selection names: selecting by setup name deletes those WHOLE setups; selecting by device name
+	// removes those controllers and managed devices from their setups, and Forward deletes nothing if that would leave a setup
+	// with no controllers or no managed devices. An empty selection, or an empty name in it, is refused and nothing is sent.
+	// Published deleteControllersAndManagedDevices: POST /api/networks/{networkId}/controller-managed-setups?action=delete.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteMany(ctx context.Context, networkID string, selection ControllerAndManagedDeviceSelection) (*Response, error)
+
+	// TestSetup tests whether the collector can reach and log in to a controller before its setup is saved, waits for the
+	// result and returns it. Nothing is stored. Published testControllerManagedSetup: POST
+	// /api/networks/{networkId}/controller-managed-setup-tests.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	TestSetup(ctx context.Context, networkID string, request ControllerManagedSetupTestRequest) (*SourceConnectivityResult, *Response, error)
+
+	// TestController queues a connectivity test of one of a setup's controllers on the collector that collects from the setup,
+	// and returns at once; the result appears in the controller's test result (ListWithTestResults) when the collector is done.
+	// Published testControllerDevice: POST
+	// /api/networks/{networkId}/controller-managed-setups/{setupName}/controllers/{name}?action=test.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	TestController(ctx context.Context, networkID string, setupName string, controllerName string) (*Response, error)
+
+	// TestManagedDevice queues a connectivity test of one of a setup's managed devices, as TestController does for a
+	// controller. Published testManagedDevice: POST
+	// /api/networks/{networkId}/controller-managed-setups/{setupName}/managed-devices/{name}?action=test.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	TestManagedDevice(ctx context.Context, networkID string, setupName string, deviceName string) (*Response, error)
 
 	// List returns the network's controller-managed setups.
 	//
@@ -737,6 +796,114 @@ type SyntheticNodes interface {
 	// Error: a query of the wrong row type is accepted and reported there, not refused). Preview: PATCH {"queryId": ...} on the node route; the property
 	// is hidden in Forward's spec (FWD-37393). Clearing sends an explicit null, which the server reads as "remove" (JsonProp).
 	SetQuery(ctx context.Context, networkID string, kind SyntheticNodeKind, name string, queryID string) (*SyntheticNode, *Response, error)
+
+	// ListEncryptors returns the network's encryptors. Published getEncryptors: GET /api/networks/{networkId}/encryptors.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	ListEncryptors(ctx context.Context, networkID string) ([]Encryptor, *Response, error)
+
+	// GetEncryptor returns one encryptor, or (nil, nil) when the network has no encryptor of that name. A 404 for a route this
+	// deployment does not serve, or for a network that does not exist, is still an error. Published getEncryptor: GET
+	// /api/networks/{networkId}/encryptors/{deviceName}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	GetEncryptor(ctx context.Context, networkID string, deviceName string) (*Encryptor, *Response, error)
+
+	// ReplaceEncryptors REPLACES every encryptor of the network with encryptors: an encryptor not in the argument is REMOVED. An
+	// empty or nil list removes them all, so it is refused unless allowEmpty says that is the intent; then the empty list is sent.
+	// Published putEncryptors: PUT /api/networks/{networkId}/encryptors with {"encryptors": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	ReplaceEncryptors(ctx context.Context, networkID string, encryptors []Encryptor, allowEmpty bool) (*Response, error)
+
+	// PutEncryptor adds an encryptor, or REPLACES the whole encryptor of that name. Published putEncryptor: PUT
+	// /api/networks/{networkId}/encryptors/{deviceName}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	PutEncryptor(ctx context.Context, networkID string, deviceName string, encryptor Encryptor) (*Response, error)
+
+	// PatchEncryptor changes the stated parts of one encryptor and returns it as Forward now holds it. A Tunnels or Subnets list
+	// that is stated replaces the stored one. Published patchEncryptor: PATCH /api/networks/{networkId}/encryptors/{deviceName}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	PatchEncryptor(ctx context.Context, networkID string, deviceName string, patch EncryptorPatch) (*Encryptor, *Response, error)
+
+	// DeleteEncryptor removes one encryptor. An encryptor that is already absent counts as success; a 404 for a route this
+	// deployment does not serve, or for a network that does not exist, is still an error. Published deleteEncryptor: DELETE
+	// /api/networks/{networkId}/encryptors/{deviceName}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteEncryptor(ctx context.Context, networkID string, deviceName string) (*Response, error)
+
+	// Connections returns the connections of the internet node (kind SyntheticInternet, name ignored), an intranet node
+	// (SyntheticIntranet) or an L3 VPN (SyntheticL3VPN) that filter selects; an empty filter selects every connection. Other
+	// kinds are refused. Published getInternetNodeConnections (GET /api/networks/{networkId}/internet-node/connections),
+	// getIntranetNodeConnections (GET .../intranet-nodes/{nodeName}/connections) and getL3VpnConnections (GET
+	// .../l3-vpns/{l3VpnName}/connections), with the filter as uplinkDevice, uplinkPort, gatewayDevice, gatewayPort and vlan.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	Connections(ctx context.Context, networkID string, kind SyntheticNodeKind, name string, filter SyntheticConnectionFilter) ([]SyntheticConnection, *Response, error)
+
+	// AddConnection adds one connection to the internet node (kind SyntheticInternet, name ignored), an intranet node or an L3
+	// VPN; other kinds are refused and nothing is sent. Published addInternetNodeConnection, addIntranetNodeConnection and
+	// addL3VpnConnection: POST on the same routes as Connections.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	AddConnection(ctx context.Context, networkID string, kind SyntheticNodeKind, name string, connection SyntheticConnection) (*Response, error)
+
+	// DeleteConnections REMOVES the connections of the internet node (kind SyntheticInternet, name ignored), an intranet node or
+	// an L3 VPN that filter selects, and returns what Forward answers. Forward removes EVERY connection of the node when no filter
+	// is sent, so a filter with no field set is refused and nothing is sent; remove them all with DeleteAllConnections. Each set
+	// field is sent under its published parameter name (uplinkDevice, uplinkPort, gatewayDevice, gatewayPort, vlan). Other kinds,
+	// L2 VPNs included (see DeleteL2Connections), are refused and nothing is sent. Published
+	// deleteInternetNodeConnections, deleteIntranetNodeConnections and deleteL3VpnConnections: DELETE on the same routes as
+	// Connections.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteConnections(ctx context.Context, networkID string, kind SyntheticNodeKind, name string, filter SyntheticConnectionFilter) ([]SyntheticConnection, *Response, error)
+
+	// DeleteAllConnections REMOVES EVERY connection of the internet node (kind SyntheticInternet, name ignored), an intranet node
+	// or an L3 VPN: the published delete with no filter. Other kinds are refused and nothing is sent. Published
+	// deleteInternetNodeConnections, deleteIntranetNodeConnections and deleteL3VpnConnections.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteAllConnections(ctx context.Context, networkID string, kind SyntheticNodeKind, name string) ([]SyntheticConnection, *Response, error)
+
+	// L2Connections returns the connections of an L2 VPN that filter selects; an empty filter selects every connection. Published
+	// getL2VpnConnections: GET /api/networks/{networkId}/l2-vpns/{l2VpnName}/connections, with the filter as device, port and
+	// vlan.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	L2Connections(ctx context.Context, networkID string, l2VPNName string, filter L2VPNConnectionFilter) ([]L2VPNConnection, *Response, error)
+
+	// AddL2Connection adds one connection to an L2 VPN. Published addL2VpnConnection: POST
+	// /api/networks/{networkId}/l2-vpns/{l2VpnName}/connections.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	AddL2Connection(ctx context.Context, networkID string, l2VPNName string, connection L2VPNConnection) (*Response, error)
+
+	// DeleteL2Connections REMOVES the connections of an L2 VPN that filter selects, and returns what Forward answers. Forward
+	// removes EVERY connection of the L2 VPN when no filter is sent, so a filter with no field set is refused and nothing is
+	// sent; remove them all with DeleteAllL2Connections. Each set field is sent under its published parameter name (device, port,
+	// vlan). Published deleteL2VpnConnections: DELETE /api/networks/{networkId}/l2-vpns/{l2VpnName}/connections.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteL2Connections(ctx context.Context, networkID string, l2VPNName string, filter L2VPNConnectionFilter) ([]L2VPNConnection, *Response, error)
+
+	// DeleteAllL2Connections REMOVES EVERY connection of an L2 VPN: the published delete with no filter. Published
+	// deleteL2VpnConnections.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteAllL2Connections(ctx context.Context, networkID string, l2VPNName string) ([]L2VPNConnection, *Response, error)
+
+	// ReplaceIntranetNodes REPLACES every intranet node of the network with nodes: a node not in the argument is REMOVED. An
+	// empty or nil list removes them all, so it is refused unless allowEmpty says that is the intent; then the empty list is sent.
+	// Published putIntranetNodes: PUT /api/networks/{networkId}/intranet-nodes with {"intranetNodes": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	ReplaceIntranetNodes(ctx context.Context, networkID string, nodes []IntranetNode, allowEmpty bool) (*Response, error)
+
+	// ReplaceL2VPNs REPLACES every L2 VPN of the network with l2VPNs: an L2 VPN not in the argument is REMOVED. An empty or nil
+	// list removes them all, so it is refused unless allowEmpty says that is the intent; then the empty list is sent. Published
+	// putL2Vpns: PUT /api/networks/{networkId}/l2-vpns with {"l2Vpns": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	ReplaceL2VPNs(ctx context.Context, networkID string, l2VPNs []L2VPN, allowEmpty bool) (*Response, error)
+
+	// PutL2VPN adds an L2 VPN, or REPLACES the whole L2 VPN of that name, connections included. Published putL2Vpn: PUT
+	// /api/networks/{networkId}/l2-vpns/{l2VpnName}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	PutL2VPN(ctx context.Context, networkID string, name string, l2VPN L2VPN) (*Response, error)
+
+	// ReplaceL3VPNs REPLACES every L3 VPN of the network with l3VPNs: an L3 VPN not in the argument is REMOVED. An empty or nil
+	// list removes them all, so it is refused unless allowEmpty says that is the intent; then the empty list is sent. Published
+	// putL3Vpns: PUT /api/networks/{networkId}/l3-vpns with {"l3Vpns": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	ReplaceL3VPNs(ctx context.Context, networkID string, l3VPNs []L3VPN, allowEmpty bool) (*Response, error)
 }
 
 // Credentials is the Credentials API family: what Client.Credentials sends. A method may be added in any release; a type that implements this
@@ -798,6 +965,16 @@ type Credentials interface {
 	UpdateCLI(ctx context.Context, networkID string, credentialID string, patch CLICredentialPatch) (*CLICredential, *Response, error)
 
 	UpdateHTTP(ctx context.Context, networkID string, credentialID string, patch HTTPCredentialPatch) (*Response, error)
+
+	// CreateCLIMany creates CLI credentials in one request and returns them as stored, in the order given. Forward publishes it
+	// as a PATCH. Published createCliCredentials: PATCH /api/networks/{networkId}/cli-credentials with a JSON list.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	CreateCLIMany(ctx context.Context, networkID string, credentials []CLICredentialRequest) ([]StoredCLICredential, *Response, error)
+
+	// CreateHTTPMany creates HTTP credentials in one request and returns them as stored, in the order given. Forward publishes
+	// it as a PATCH. Published createHttpCredentials: PATCH /api/networks/{networkId}/http-credentials with a JSON list.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	CreateHTTPMany(ctx context.Context, networkID string, credentials []HTTPCredentialRequest) ([]StoredHTTPCredential, *Response, error)
 
 	// UpdateHTTPWithResult decodes the updated credential when the endpoint
 	// returns one and falls back to the typed request fields for an empty 2xx body.
@@ -2145,6 +2322,48 @@ type DeviceTags interface {
 	// that matters. Renaming moves the tag's assignments with it. An empty patch is
 	// refused.
 	UpdateTag(ctx context.Context, networkID string, tag string, patch DeviceTagPatch) (*DeviceTag, *Response, error)
+
+	// Create creates one device tag and returns it as stored. Published addDeviceTag: POST
+	// /api/networks/{networkId}/device-tags (201).
+	// Verified against Forward's published API files and source, not against a live Forward.
+	Create(ctx context.Context, networkID string, tag DeviceTagDefinition) (*DeviceTagDefinition, *Response, error)
+
+	// GetTag returns one device tag's definition. Published getDeviceTag: GET /api/networks/{networkId}/device-tags/{tagName}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	GetTag(ctx context.Context, networkID string, tagName string) (*DeviceTagDefinition, *Response, error)
+
+	// GetTagWithDevices returns one device tag with the devices that carry it, as of snapshotID when it is set and at the
+	// network's staging instant when it is empty (no snapshotId is sent). Published getDeviceTagWithDevices: GET
+	// /api/networks/{networkId}/device-tags/{tagName}?with=devices.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	GetTagWithDevices(ctx context.Context, networkID string, tagName string, snapshotID string) (*DeviceTag, *Response, error)
+
+	// AddTagTo applies one tag to devices. With snapshotID set the change takes effect from that snapshot and devices must be
+	// devices or endpoints in it; empty, it applies to the network's next snapshot and devices must be collection sources. The
+	// SDK never sends validateDevices=false. Published addDeviceTagToDevices: POST
+	// /api/networks/{networkId}/device-tags/{tagName}?action=addTo with {"devices": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	AddTagTo(ctx context.Context, networkID string, tagName string, snapshotID string, devices []string) (*Response, error)
+
+	// RemoveTagFrom takes one tag off the named devices, with snapshotID as in AddTagTo; the tag definition stays. An empty
+	// device list, or an empty name in it, is refused and nothing is sent. Published removeDeviceTagFromDevices: POST
+	// /api/networks/{networkId}/device-tags/{tagName}?action=removeFrom.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	RemoveTagFrom(ctx context.Context, networkID string, tagName string, snapshotID string, devices []string) (*Response, error)
+
+	// RemoveAllFrom REMOVES EVERY tag from the named devices, with snapshotID as in AddTagTo. An empty device list, or an empty
+	// name in it, is refused and nothing is sent. Published removeAllDeviceTagsFromDevices: POST
+	// /api/networks/{networkId}/device-tags?action=removeAllFrom with {"devices": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	RemoveAllFrom(ctx context.Context, networkID string, snapshotID string, devices []string) (*Response, error)
+
+	// ReplaceAllFor REPLACES every tag of the named devices with tags: a tag a device carries that is not in tags is REMOVED from
+	// it. snapshotID is as in AddTagTo. An empty device list is always refused. An empty or nil tag list removes every tag from
+	// the devices, so it is refused unless allowEmpty says that is the intent; then the empty list is sent. Published
+	// replaceAllDeviceTagsForDevices: POST /api/networks/{networkId}/device-tags?action=replaceAllFor with {"devices": [...],
+	// "tags": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	ReplaceAllFor(ctx context.Context, networkID string, snapshotID string, devices []string, tags []string, allowEmpty bool) (*Response, error)
 }
 
 // Performance is the Performance API family: what Client.Performance sends. A method may be added in any release; a type that implements this
@@ -2531,6 +2750,28 @@ type Endpoints interface {
 	// check Endpoints.List for what uses it first. Forward answers 404 for an
 	// unknown profile. All three routes are published.
 	UpdateProfile(ctx context.Context, profileID string, patch EndpointProfilePatch) (*EndpointProfile, *Response, error)
+
+	// Get returns one network endpoint. with names the optional expansions to include ("tags", "locationId", "testResult"). A 404
+	// is an error. Published getNetworkEndpoint: GET /api/networks/{networkId}/endpoints/{endpointName}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	Get(ctx context.Context, networkID string, name string, with ...string) (*NetworkEndpoint, *Response, error)
+
+	// Create adds one network endpoint and returns it as stored. endpoint.Type (CLI, HTTP or SNMP) picks the published
+	// operation, and only the fields of that type are sent. Published createCliNetworkEndpoint,
+	// createHttpNetworkEndpoint and createSnmpNetworkEndpoint: POST /api/networks/{networkId}/endpoints?type=CLI, ?type=HTTP and
+	// ?type=SNMP.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	Create(ctx context.Context, networkID string, endpoint NewNetworkEndpoint) (*NetworkEndpoint, *Response, error)
+
+	// PatchMany applies ONE update to every named network endpoint. Published patchNetworkEndpoints: PATCH
+	// /api/networks/{networkId}/endpoints with {"names": [...], "update": ...}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	PatchMany(ctx context.Context, networkID string, names []string, update NetworkEndpointsPatch) (*Response, error)
+
+	// DeleteMany DELETES the named network endpoints. An empty list, or an empty name in it, is refused and nothing is sent.
+	// Published deleteNetworkEndpoints: POST /api/networks/{networkId}/endpoints?action=deleteBatch with {"names": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteMany(ctx context.Context, networkID string, names []string) (*Response, error)
 }
 
 // Locations is the Locations API family: what Client.Locations sends. A method may be added in any release; a type that implements this
@@ -2587,6 +2828,29 @@ type Locations interface {
 	Patch(ctx context.Context, networkID string, locationID string, patch LocationPatch) (*Location, *Response, error)
 
 	PatchCluster(ctx context.Context, networkID string, locationID string, clusterName string, patch DeviceClusterPatch) (*Response, error)
+
+	// CreateAll creates many locations at once, for a network that has none yet. Although Forward publishes it as a PUT it
+	// CREATES and replaces nothing: Forward answers 409 when the network already has any location. Because a repeated create would
+	// answer 409 for one that happened, it is sent again only after a 429 or a failure to obtain a connection, even when the
+	// caller asserts idempotence. Published putLocations: PUT /api/networks/{networkId}/locations with a JSON list.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	CreateAll(ctx context.Context, networkID string, locations []NewLocation) (*Response, error)
+
+	// PatchMany applies patches in order: a patch whose ID names an existing location updates it, and any other creates a
+	// location. Published patchLocations: PATCH /api/networks/{networkId}/locations with a JSON list.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	PatchMany(ctx context.Context, networkID string, patches []LocationBulkPatch) (*Response, error)
+
+	// ReplaceClusters REPLACES every device cluster at a location with clusters: a cluster not in the argument is REMOVED. An
+	// empty or nil list removes them all, so it is refused unless allowEmpty says that is the intent; then the empty list is
+	// sent. Published putDeviceClusters: PUT /api/networks/{networkId}/locations/{locationId}/clusters with a JSON list.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	ReplaceClusters(ctx context.Context, networkID string, locationID string, clusters []DeviceCluster, allowEmpty bool) (*Response, error)
+
+	// GetCluster returns one device cluster of a location. A 404 is an error. Published getDeviceCluster: GET
+	// /api/networks/{networkId}/locations/{locationId}/clusters/{clusterName}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	GetCluster(ctx context.Context, networkID string, locationID string, clusterName string) (*DeviceCluster, *Response, error)
 }
 
 // Proxies is the Proxies API family: what Client.Proxies sends. A method may be added in any release; a type that implements this
@@ -3748,6 +4012,34 @@ type Vulnerabilities interface {
 	// SnapshotID uses the latest processed snapshot. Preview: not in the published
 	// spec.
 	ListDevices(ctx context.Context, networkID string, options DeviceVulnerabilityListOptions) (*DeviceVulnerabilities, *Response, error)
+
+	// Analyses returns the network's custom analyses of a CVE, one per OS. Published getCveAnalyses: GET
+	// /api/networks/{networkId}/vulnerabilities/{cveId}/analyses.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	Analyses(ctx context.Context, networkID string, cveID string) ([]CVEAnalysis, *Response, error)
+
+	// Analysis returns the network's custom analysis of a CVE for one OS (a published VulnerabilityVendorOs value such as
+	// "cisco_ios"); Forward answers an empty rule list when none is defined. Published getCveAnalysis: GET
+	// /api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	Analysis(ctx context.Context, networkID string, cveID string, os string) (*CVEAnalysis, *Response, error)
+
+	// PutAnalysis creates, or REPLACES, the custom analysis of a CVE for one OS with rules: a rule not in the argument is
+	// REMOVED. Its rules override the automatically computed status of the devices they match. Published putCveAnalysis: PUT
+	// /api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os} with {"rules": [...]}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	PutAnalysis(ctx context.Context, networkID string, cveID string, os string, rules []CVEAnalysisRule) (*Response, error)
+
+	// DeleteAnalysis DELETES the custom analysis of a CVE for one OS, restoring the automatically computed status of the
+	// devices it covered. Published deleteCveAnalysis: DELETE /api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os}.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeleteAnalysis(ctx context.Context, networkID string, cveID string, os string) (*Response, error)
+
+	// AppendAnalysisRule adds rule after the existing rules of the custom analysis of a CVE for one OS, creating the analysis if
+	// there is none; it applies only to devices no earlier rule matches. Published appendCveAnalysisRule: POST
+	// /api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os}/rules.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	AppendAnalysisRule(ctx context.Context, networkID string, cveID string, os string, rule CVEAnalysisRule) (*Response, error)
 }
 
 // Aliases is the Aliases API family: what Client.Aliases sends. A method may be added in any release; a type that implements this
@@ -3762,9 +4054,21 @@ type Aliases interface {
 	// /api/snapshots/{snapshotId}/aliases/{name} (deactivateAlias; EDIT_OBJECTS).
 	//
 	// The collection route (DELETE .../aliases, with repeated ?name=) deactivates
-	// several at once, and with no name EVERY alias active at the snapshot; the
-	// SDK does not wrap it.
+	// several at once, and with no name EVERY alias active at the snapshot; it is
+	// sent by DeactivateMany and DeactivateAll.
 	Deactivate(ctx context.Context, snapshotID string, name string) (*Alias, *Response, error)
+
+	// DeactivateMany ends the named aliases at a snapshot, as Deactivate does for one, and returns what Forward answers. An
+	// empty list, an empty name in it, or a name holding a comma (Forward would read it as two names) is refused and nothing is
+	// sent: Forward deactivates EVERY alias when no name is sent, which only DeactivateAll asks for. Published deactivateAliases: DELETE /api/snapshots/{snapshotId}/aliases with one name
+	// parameter per alias (?name=a&name=b).
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeactivateMany(ctx context.Context, snapshotID string, names []string) ([]Alias, *Response, error)
+
+	// DeactivateAll ends EVERY alias active at a snapshot, and returns what Forward answers. Published deactivateAliases: DELETE
+	// /api/snapshots/{snapshotId}/aliases with no name parameter.
+	// Verified against Forward's published API files and source, not against a live Forward.
+	DeactivateAll(ctx context.Context, snapshotID string) ([]Alias, *Response, error)
 
 	// Get returns one alias active at a snapshot, with its definition in
 	// Definition, or (nil, nil) when none is. GET

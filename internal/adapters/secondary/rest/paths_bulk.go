@@ -24,6 +24,38 @@ func validatePathQuery(i int, q ports.PathQuery) error {
 	return nil
 }
 
+// pathsBulkBody is the PathSearchBulkRequest both bulk routes take: the queries and every option that was set.
+func pathsBulkBody(queries []ports.PathQuery, options ports.PathBulkOptions) map[string]any {
+	body := map[string]any{"queries": queries}
+	if options.Intent != "" {
+		body["intent"] = options.Intent
+	}
+	for name, value := range map[string]*int{
+		"maxCandidates": options.MaxCandidates, "maxResults": options.MaxResults, "maxReturnPathResults": options.MaxReturnPathResults,
+		"maxSeconds": options.MaxSeconds, "maxOverallSeconds": options.MaxOverallSeconds,
+	} {
+		if value != nil {
+			body[name] = *value
+		}
+	}
+	if options.IncludeTags != nil {
+		body["includeTags"] = *options.IncludeTags
+	}
+	if options.IncludeNetworkFunctions != nil {
+		body["includeNetworkFunctions"] = *options.IncludeNetworkFunctions
+	}
+	return body
+}
+
+// pathsBulkPath is the route of a bulk path search (route is paths-bulk or paths-bulk-seq), with the snapshot when one is set.
+func pathsBulkPath(networkID, route string, options ports.PathBulkOptions) string {
+	path := "/api/networks/" + url.PathEscape(networkID) + "/" + route
+	if snapshotID := strings.TrimSpace(options.SnapshotID); snapshotID != "" {
+		path += "?" + url.Values{"snapshotId": []string{snapshotID}}.Encode()
+	}
+	return path
+}
+
 // PathsBulk runs many path searches against one snapshot in a single request (POST /api/networks/{networkId}/paths-bulk, published,
 // VIEW_PATHS; the snapshot must be processed to the reachability stage) and returns one result per query, in the order of queries.
 //
@@ -32,8 +64,8 @@ func validatePathQuery(i int, q ports.PathQuery) error {
 // port) fails the WHOLE request with a 400 naming it; only a problem found while searching (a device not in the snapshot, a compute
 // error) becomes a per-query failure. Each result is a path search response like Networks.Paths returns, with ReturnPathInfo filled in
 // when MaxReturnPathResults is above zero (always empty for a multicast query), or a failure for that query alone (see PathBulkResult).
-// A matrix of A to B and B to A searches is two queries per pair. The whole body is read before PathsBulk returns; Forward's
-// streaming variant (paths-bulk-seq) is not wrapped.
+// A matrix of A to B and B to A searches is two queries per pair. The whole body is read before PathsBulk returns; PathsBulkSeq
+// reads Forward's streaming variant (paths-bulk-seq).
 //
 // This is a read sent as a POST, so a retry policy resends it only after a 429 or 503 or a failure to connect; wrap the context in
 // WithIdempotent to also resend it after a gateway error or a lost connection, bearing in mind that Forward is probably still
@@ -57,29 +89,7 @@ func (s *Networks) PathsBulk(ctx context.Context, networkID string, queries []po
 	if err := options.Validate(); err != nil {
 		return nil, nil, err
 	}
-	body := map[string]any{"queries": queries}
-	if options.Intent != "" {
-		body["intent"] = options.Intent
-	}
-	for name, value := range map[string]*int{
-		"maxCandidates": options.MaxCandidates, "maxResults": options.MaxResults, "maxReturnPathResults": options.MaxReturnPathResults,
-		"maxSeconds": options.MaxSeconds, "maxOverallSeconds": options.MaxOverallSeconds,
-	} {
-		if value != nil {
-			body[name] = *value
-		}
-	}
-	if options.IncludeTags != nil {
-		body["includeTags"] = *options.IncludeTags
-	}
-	if options.IncludeNetworkFunctions != nil {
-		body["includeNetworkFunctions"] = *options.IncludeNetworkFunctions
-	}
-	path := "/api/networks/" + url.PathEscape(networkID) + "/paths-bulk"
-	if snapshotID := strings.TrimSpace(options.SnapshotID); snapshotID != "" {
-		path += "?" + url.Values{"snapshotId": []string{snapshotID}}.Encode()
-	}
-	req, err := s.client.newJSONRequest(ctx, http.MethodPost, path, body)
+	req, err := s.client.newJSONRequest(ctx, http.MethodPost, pathsBulkPath(networkID, "paths-bulk", options), pathsBulkBody(queries, options))
 	if err != nil {
 		return nil, nil, err
 	}

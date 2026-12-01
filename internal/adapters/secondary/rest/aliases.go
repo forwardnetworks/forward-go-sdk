@@ -3,6 +3,7 @@ package rest
 import (
 	"context"
 	"errors"
+	"fmt"
 	"github.com/forwardnetworks/forward-go-sdk/ports"
 	"net/http"
 	"net/url"
@@ -124,8 +125,8 @@ func (s *Aliases) Put(ctx context.Context, snapshotID string, alias ports.AliasB
 // /api/snapshots/{snapshotId}/aliases/{name} (deactivateAlias; EDIT_OBJECTS).
 //
 // The collection route (DELETE .../aliases, with repeated ?name=) deactivates
-// several at once, and with no name EVERY alias active at the snapshot; the
-// SDK does not wrap it.
+// several at once, and with no name EVERY alias active at the snapshot; it is
+// sent by DeactivateMany and DeactivateAll.
 func (s *Aliases) Deactivate(ctx context.Context, snapshotID, name string) (*ports.Alias, *ports.Response, error) {
 	if err := (*service)(s).failClosed(); err != nil {
 		return nil, nil, err
@@ -148,4 +149,58 @@ func (s *Aliases) Deactivate(ctx context.Context, snapshotID, name string) (*por
 		return nil, resp, err
 	}
 	return out, resp, nil
+}
+
+// deactivateAliases sends the published deactivateAliases (DELETE /api/snapshots/{snapshotId}/aliases) with one name
+// parameter per name, or none, and decodes Forward's {"aliases": [...]}.
+func (s *Aliases) deactivateAliases(ctx context.Context, snapshotID string, names []string, operation string) ([]ports.Alias, *ports.Response, error) {
+	path, err := snapshotSubPath(snapshotID, "aliases")
+	if err != nil {
+		return nil, nil, err
+	}
+	query := url.Values{}
+	for _, name := range names {
+		query.Add("name", name)
+	}
+	req, err := s.client.NewRequest(ctx, http.MethodDelete, withQuery(path, query), nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	req = markOperation(req, operation)
+	result := listResponse[ports.Alias]{Keys: []string{"aliases"}, AllowEmptyObject: true}
+	resp, err := s.client.Do(req, &result)
+	if err != nil {
+		return nil, resp, err
+	}
+	return result.Items, resp, nil
+}
+
+// DeactivateMany ends the named aliases at a snapshot, as Deactivate does for one. An empty list or an empty name is refused
+// and nothing is sent, because Forward deactivates EVERY alias when no name is sent. Published deactivateAliases: DELETE
+// /api/snapshots/{snapshotId}/aliases?name=a&name=b. Verified against Forward's published API files and source, not against a
+// live Forward.
+func (s *Aliases) DeactivateMany(ctx context.Context, snapshotID string, names []string) ([]ports.Alias, *ports.Response, error) {
+	if err := (*service)(s).failClosed(); err != nil {
+		return nil, nil, err
+	}
+	names, err := requiredNames("alias name", names)
+	if err != nil {
+		return nil, nil, err
+	}
+	// Forward reads name as a set and its framework splits one value at commas: "a,b" would end the aliases "a" and "b".
+	for _, name := range names {
+		if strings.Contains(name, ",") {
+			return nil, nil, fmt.Errorf("forward: alias name %q holds a comma, which Forward would read as two names", name)
+		}
+	}
+	return s.deactivateAliases(ctx, snapshotID, names, "Aliases.DeactivateMany")
+}
+
+// DeactivateAll ends EVERY alias active at a snapshot. Published deactivateAliases with no name parameter. Verified against
+// Forward's published API files and source, not against a live Forward.
+func (s *Aliases) DeactivateAll(ctx context.Context, snapshotID string) ([]ports.Alias, *ports.Response, error) {
+	if err := (*service)(s).failClosed(); err != nil {
+		return nil, nil, err
+	}
+	return s.deactivateAliases(ctx, snapshotID, nil, "Aliases.DeactivateAll")
 }

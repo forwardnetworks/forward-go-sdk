@@ -38,7 +38,7 @@ import (
 // is declared", which a wrong manifest route cannot survive once the method
 // is exercised. minExercised stops that escape hatch from silently widening.
 func TestCoverageManifestRoutesMatchTheWire(t *testing.T) {
-	const minExercised = 765
+	const minExercised = 824
 
 	symbols := make([]string, 0, len(sdkCoverageCatalog))
 	for symbol := range sdkCoverageCatalog {
@@ -206,14 +206,23 @@ var wireArgOverrides = map[string]map[int]any{
 	"DataFiles.Add":                                         {1: domain.DataFileCreateRequest{Name: "v1", FileType: domain.DataFileCSV}},
 	// The kind-based synthetic node calls address a different route per
 	// kind; L3 VPN reaches every one of them.
-	"SyntheticNodes.Get":                {2: domain.SyntheticL3VPN},
-	"SyntheticNodes.Put":                {2: domain.SyntheticL3VPN},
-	"SyntheticNodes.Delete":             {2: domain.SyntheticL3VPN},
-	"SyntheticNodes.List":               {2: domain.SyntheticL3VPN},
-	"SyntheticNodes.SetQuery":           {2: domain.SyntheticL3VPN},
-	"SyntheticNodes.ComputeQuery":       {2: domain.SyntheticL3VPN},
-	"SyntheticNodes.CompatibleQueries":  {2: domain.SyntheticL3VPN},
-	"SyntheticNodes.Backdate":           {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.Get":                  {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.Put":                  {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.Delete":               {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.List":                 {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.SetQuery":             {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.ComputeQuery":         {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.CompatibleQueries":    {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.Backdate":             {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.Connections":          {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.AddConnection":        {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.DeleteConnections":    {2: domain.SyntheticL3VPN},
+	"SyntheticNodes.DeleteAllConnections": {2: domain.SyntheticL3VPN},
+	// The streaming bulk search needs a function to deliver to and options that validate.
+	"Networks.PathsBulkSeq": {3: domain.PathBulkOptions{}, 4: func(domain.PathBulkResult) error { return nil }},
+	// The endpoint's type picks the operation, and a tag colour is #rrggbb.
+	"Endpoints.Create":                  {2: domain.NewNetworkEndpoint{Type: "CLI", Name: "v1", Host: "v1"}},
+	"DeviceTags.Create":                 {2: domain.DeviceTagDefinition{Name: "v1", Color: "#00ff00"}},
 	"Endpoints.CreateProfileDefinition": {1: domain.EndpointProfile{Name: "v1", Type: "SNMP"}},
 	// AddBatch and Patch refuse a field the endpoint type does not have, and
 	// the synthesiser fills every field, so they get a valid type and a

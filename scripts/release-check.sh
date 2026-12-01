@@ -8,13 +8,15 @@
 # Environment:
 #   ALLOW_DIRTY=1   skip the clean-tree check (for a gate run mid-work; never for a release)
 #   RACE_RUNS=3     how many times to run `go test -race -count=2 ./...`
-#   FWD_SRC=...     Forward source git dir for the route check (default ~/src/fwd)
-#   ROUTECHECK=1    fail instead of skipping when the route check cannot run
+#   FWD_SRC=...     Forward source git dir for the route check and the published API check (default ~/src/fwd)
+#   ROUTECHECK=1    fail instead of skipping when either check against Forward cannot run (release.sh sets it)
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 RACE_RUNS="${RACE_RUNS:-3}"
 FWD_SRC="${FWD_SRC:-$HOME/src/fwd}"
+# Absolute once, so a relative FWD_SRC means the same to every step (the nested module runs from its own directory).
+[[ -d "${FWD_SRC}" ]] && FWD_SRC="$(cd "${FWD_SRC}" && pwd)"
 EXPECTED_EMAIL="craigjohnson@forwardnetworks.com"
 tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp}"' EXIT
@@ -60,8 +62,40 @@ for ((i = 1; i <= RACE_RUNS; i++)); do
   printf 'race run %d/%d ok\n' "${i}" "${RACE_RUNS}"
 done
 
+step "tools/publishedapi (nested module): vet, build, plain and -race tests"
+go -C tools/publishedapi vet ./... || fail "go vet in tools/publishedapi"
+# -o /dev/null: the module is one main package, so a plain build would leave its binary in the tree.
+go -C tools/publishedapi build -o /dev/null ./... || fail "go build in tools/publishedapi"
+if ! go -C tools/publishedapi test -count=1 ./... >"${tmp}/pub-plain.txt" 2>&1; then
+  grep -E '^(--- FAIL|FAIL|panic)|_test.go:[0-9]+:' "${tmp}/pub-plain.txt" | head -40 >&2 || true
+  fail "go test in tools/publishedapi failed"
+fi
+for ((i = 1; i <= RACE_RUNS; i++)); do
+  if ! go -C tools/publishedapi test -race -count=2 ./... >"${tmp}/pub-race-${i}.txt" 2>&1; then
+    grep -E '^(--- FAIL|FAIL|panic)|_test.go:[0-9]+:|DATA RACE' "${tmp}/pub-race-${i}.txt" | head -40 >&2 || true
+    fail "go test -race in tools/publishedapi failed on run ${i} of ${RACE_RUNS}"
+  fi
+  printf 'tools/publishedapi race run %d/%d ok\n' "${i}" "${RACE_RUNS}"
+done
+
+step "published API files match Forward's source at the pins"
+# The tool resolves relative paths from its own directory (go -C), so -pins and -out are absolute.
+if [[ ! -e "${FWD_SRC}/.git" && ! -f "${FWD_SRC}/HEAD" ]]; then
+  if [[ "${ROUTECHECK:-}" == "1" ]]; then fail "ROUTECHECK=1 but ${FWD_SRC} is not a git repo (set FWD_SRC)"; fi
+  printf 'SKIPPED: %s is not a git repo; testdata/published_*.txt were NOT compared with Forward (set FWD_SRC, or ROUTECHECK=1 to require it)\n' "${FWD_SRC}"
+else
+  rc=0
+  go -C tools/publishedapi run . -fwd "${FWD_SRC}" -pins "${PWD}/scripts/forward-pins" -out "${PWD}/testdata" -check || rc=$?
+  case "${rc}" in
+    0) ;;
+    1) fail "published API files differ from Forward's source (run the generator without -check, review, commit)" ;;
+    2) fail "published API generator: bad usage or pins file (exit 2)" ;;
+    *) fail "published API generator could not read Forward's source or its YAML (exit ${rc})" ;;
+  esac
+fi
+
 step "route check against Forward's source"
-if [[ ! -d "${FWD_SRC}/.git" && ! -f "${FWD_SRC}/HEAD" ]]; then
+if [[ ! -e "${FWD_SRC}/.git" && ! -f "${FWD_SRC}/HEAD" ]]; then
   if [[ "${ROUTECHECK:-}" == "1" ]]; then fail "ROUTECHECK=1 but ${FWD_SRC} is not a git repo (set FWD_SRC)"; fi
   printf 'SKIPPED: %s is not a git repo; routes were NOT checked against Forward (set FWD_SRC, or ROUTECHECK=1 to require it)\n' "${FWD_SRC}"
 elif [[ ! -d cmd/routecheck ]]; then
