@@ -1,0 +1,4 @@
+# <commit> <line>: the release line (YY.M) of a stable pin of scripts/forward-pins. cmd/routecheck keys the stable track's
+# capability table by it (the dual-build design, decision 4). Add the line of a new stable commit when the pin moves: without it
+# the table is keyed by the track alone, which fails the route check against the committed table.
+6bc6d4fbb0690bbbaa7ce17e2216885974df7e0f 26.11

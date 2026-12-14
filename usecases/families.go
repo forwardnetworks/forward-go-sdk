@@ -245,7 +245,8 @@ func (s *Trace) failClosed() error {
 // Preview: these routes are not in the published OpenAPI set.
 type SyntheticNodes struct {
 	ports.SyntheticNodes
-	session Session
+	session      Session
+	capabilities ports.Capabilities // what ListL3Networks picks its routes by
 }
 
 // failClosed returns the session's *ports.UnavailableError on a client from NewUnavailable, so each use case fails closed
@@ -1461,7 +1462,7 @@ func Wire(p Ports) Families {
 	f.SaseSetups = &SaseSetups{SaseSetups: p.SaseSetups, session: p.Session}
 	f.Decorators = &Decorators{Decorators: p.Decorators, session: p.Session}
 	f.Trace = &Trace{port: p.Trace, session: p.Session}
-	f.SyntheticNodes = &SyntheticNodes{SyntheticNodes: p.SyntheticNodes, session: p.Session}
+	f.SyntheticNodes = &SyntheticNodes{SyntheticNodes: p.SyntheticNodes, session: p.Session, capabilities: p.Capabilities}
 	f.Credentials = &Credentials{Credentials: p.Credentials, session: p.Session}
 	f.CollectorTasks = &CollectorTasks{CollectorTasks: p.CollectorTasks, session: p.Session}
 	f.CloudAccounts = &CloudAccounts{CloudAccounts: p.CloudAccounts, session: p.Session}

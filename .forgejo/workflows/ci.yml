@@ -1,0 +1,157 @@
+# forge CI for forwardlabs/forward-go-sdk, on pool fgs-go (forge-ci: pool-defs/fgs-go.yaml, fences/fgs-go-egress.yaml).
+# Runs on the CI VMs only (Craig, 2026-12-04: builds and tests happen nowhere else), non-root, egress to the forge and the Go
+# module proxy and checksum hosts only. The pool mounts ONE read credential at /run/forge-ci/git-credentials with two entries:
+# this repo (forge-ci-read-forward-go-sdk) and skyforge/fwd (forge-ci-read-fwd). Both entries name the same hosts, so every
+# git URL below carries its user name, which is how git picks the right entry.
+#
+# The last step runs scripts/release-check.sh (gofmt, generated-file checks, the nested module, published_*.txt and every
+# manifest route against Forward's source by commit) in the CI mode of PR #3: SKIP_IDENTITY_CHECK=1 skips only the check of
+# the releasing person's e-mail address, which a CI pod must not borrow, and it is set on that step alone. A run of this file
+# is NOT a release: scripts/release.sh refuses the CI mode. KNOWN EXPOSURE: the pool's read-only mount of the credential for
+# this repository and for the Forward source stays readable by the test code in the test steps (the writable copy is deleted
+# after the clones); closing it needs a two-pod handover that does not exist yet.
+#
+# The three race runs are those of scripts/release-check.sh (the first step that tests); a separate race step would repeat
+# about 22 minutes of the same work and push the job past the pool's 45-minute limit.
+#
+# Rules this file keeps: no actions/checkout (a JavaScript action needs node, absent here); the exact sha is fetched with the
+# mounted credential, full history, and the tree must be clean; every gating command's exit status is the step's status (output
+# goes to a file, never through a pipe that would hide it); a section that runs zero tests fails.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gate:
+    name: vet, tests, race
+    runs-on: fgs-go
+    steps:
+      - name: same-repository pull requests only, fail closed
+        # A pull request from a fork would run its own test code in a pod that holds a read credential for this repository and
+        # for the Forward source. Whether this Forgejo fills github.event.pull_request.head.repo.full_name was not measured:
+        # an empty value FAILS the job (a red run), it never skips it silently.
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          echo "event=${EVENT} head_repo=${HEAD_REPO} repo=${THIS_REPO}"
+          if [ "${EVENT}" = pull_request ]; then
+            test -n "${HEAD_REPO}" || { echo "pull request head repository is empty: cannot tell a fork; failing closed" >&2; exit 1; }
+            test "${HEAD_REPO}" = "${THIS_REPO}" || { echo "pull request from ${HEAD_REPO}, not ${THIS_REPO}: not run" >&2; exit 1; }
+          fi
+
+      - name: not root
+        # Some tests skip when run as root, which would turn a skipped check into a pass.
+        run: test "$(id -u)" != 0
+
+      - name: checkout the exact commit, full history
+        run: |
+          set -eu
+          export GIT_TERMINAL_PROMPT=0
+          CRED=/run/forge-ci/git-credentials
+          test -s "$CRED" || { echo "missing read credential $CRED (forge-ci pool fgs-go)" >&2; exit 1; }
+          # A writable copy: `store` locks and rewrites its file after each use, and the mount is read-only.
+          install -m 0600 "$CRED" "$HOME/.git-credentials"
+          git config --global credential.helper store
+          git init -q src
+          git -C src remote add origin "http://forge-ci-read-forward-go-sdk@forgejo.gitea.svc.cluster.local:3000/${GITHUB_REPOSITORY}.git"
+          git -C src fetch -q origin "${GITHUB_SHA}"
+          # Tests extract the v0.8.59 tree with git archive, so the release tags must be present, not only the commit.
+          git -C src fetch -q --tags origin
+          git -C src checkout -q --detach "${GITHUB_SHA}"
+          test "$(git -C src rev-parse HEAD)" = "${GITHUB_SHA}"
+          test -z "$(git -C src status --porcelain)"
+          git -C src log --oneline -1
+          go version
+
+      - name: clone skyforge/fwd (no checkout) for the tests that read Forward's source
+        # Tests and release-check read Forward's API files with `git show <commit>:path`; with no clone they SKIP, and a skip
+        # must not become a pass. Measured on this pool: a full clone takes about 9.5 minutes (3.5 GB .git); --no-checkout
+        # avoids the 2.5 GB worktree. A partial clone would be faster but was not measured.
+        run: |
+          set -eu
+          export GIT_TERMINAL_PROMPT=0
+          mkdir -p "$HOME/src"
+          git clone -q --no-checkout "http://forge-ci-read-fwd@forgejo.gitea.svc.cluster.local:3000/skyforge/fwd.git" "$HOME/src/fwd"
+          git -C "$HOME/src/fwd" cat-file -e 6bc6d4fbb0690bbbaa7ce17e2216885974df7e0f^{commit}
+          git -C "$HOME/src/fwd" cat-file -e 46993a8f8c95f5cd012d09276dd252808150c0dd^{commit}
+          # Both git steps are done and the clone is local: remove the writable copy of the credential and the git helper, so git
+          # in the later steps cannot use it. This does NOT stop the test code reading the pool's read-only mount at
+          # /run/forge-ci/git-credentials (see the KNOWN EXPOSURE in the header). Nothing after this step needs the forge.
+          rm -f "$HOME/.git-credentials"
+          git config --global --unset-all credential.helper || true
+          test ! -e "$HOME/.git-credentials"
+
+      - name: warm the module cache (root and tools/publishedapi), tree must stay clean
+        # Some tests build tools/publishedapi with GOPROXY=off, so its modules must already be in the cache; the first real run
+        # failed S03 to S07 and S10 on exactly this. This step runs while the pool may still reach the module proxy.
+        run: |
+          set -eu
+          export TMPDIR="$(mktemp -d)"
+          (cd src && go mod download)
+          (cd src/tools/publishedapi && go mod download)
+          test -z "$(git -C src status --porcelain)"
+
+      - name: release-check, route check against Forward's source, CI mode
+        # Runs right after the checkout and the clone, while the tree is still clean: release-check.sh refuses a dirty tree, and
+        # a later step that wrote a file would fail it for the wrong reason.
+        # SKIP_IDENTITY_CHECK is set on THIS step only, never at job level: release.sh refuses it, and the older release tests
+        # that go test runs would see it. The script itself removes it from the environment of everything it starts.
+        env:
+          SKIP_IDENTITY_CHECK: "1"
+          ROUTECHECK: "1"
+        run: |
+          set -eu
+          export TMPDIR="$(mktemp -d)"
+          export FWD_SRC="$HOME/src/fwd"
+          cd src && scripts/release-check.sh
+
+      - name: go vet
+        run: |
+          set -eu
+          # TMPDIR outside the work tree: a temp dir that contains an empty .git breaks Go VCS stamping.
+          export TMPDIR="$(mktemp -d)"
+          cd src && go vet ./...
+
+      - name: gofmt
+        run: |
+          set -eu
+          cd src
+          out="$(gofmt -l . )"
+          test -z "${out}" || { echo "not gofmt-clean:" >&2; echo "${out}" >&2; exit 1; }
+
+      - name: nested module tools/publishedapi, vet and test
+        # It has its own go.mod, so ./... from the root does not reach it (release-check covers it once that step is enabled).
+        run: |
+          set -eu
+          export TMPDIR="$(mktemp -d)"
+          cd src/tools/publishedapi
+          go vet ./...
+          f="$(mktemp)"; rc=0
+          go test -count=1 -v ./... >"$f" 2>&1 || rc=$?
+          cat "$f"
+          test "$rc" -eq 0
+          grep -q '^--- PASS' "$f"
+
+      - name: go test
+        run: |
+          set -u
+          export TMPDIR="$(mktemp -d)"
+          cd src
+          f="$(mktemp)"; rc=0
+          go test -count=1 -v ./... >"$f" 2>&1 || rc=$?
+          cat "$f"
+          test "$rc" -eq 0
+          grep -q '^--- PASS' "$f"   # zero tests run is a failure, not a pass
+          # A skipped test is not a pass: every skip must be listed, with its reason, in .forgejo/expected-skips.txt.
+          # The first run will show the real list; an unlisted skip fails here, so a missing Forward clone cannot hide.
+          grep -E '^[[:space:]]*--- SKIP: ' "$f" | sed -E 's/^[[:space:]]*--- SKIP: ([^ ]+).*/\1/' | sort -u >"$f.skips"
+          echo "skipped tests: $(wc -l <"$f.skips")"; cat "$f.skips"
+          grep -vE '^[[:space:]]*(#|$)' .forgejo/expected-skips.txt | awk '{print $1}' | sort -u >"$f.allowed" || true
+          unlisted="$(comm -23 "$f.skips" "$f.allowed")"
+          test -z "${unlisted}" || { echo "skipped tests not in .forgejo/expected-skips.txt:" >&2; echo "${unlisted}" >&2; exit 1; }

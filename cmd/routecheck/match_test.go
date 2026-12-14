@@ -121,7 +121,8 @@ func TestCheckReport(t *testing.T) {
 }
 
 // End to end against a real Forward checkout: a manifest route no controller maps must fail the run and be named, and
-// an allow entry with a reason must let it through. Skips without the checkout.
+// an allow entry with a reason must not excuse a route that no pin serves (the dual-build design, decision 2). Skips without the
+// checkout.
 func TestRunFailsOnAnUnmappedRoute(t *testing.T) {
 	fwd := os.Getenv("FWD_SRC")
 	if fwd == "" {
@@ -153,7 +154,8 @@ func TestRunFailsOnAnUnmappedRoute(t *testing.T) {
 	if err := os.WriteFile(allow, []byte("GET /api/no-such-route-anywhere  # deliberately absent in this test\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := run(fwd, pinFile, manifest, allow); err != nil {
-		t.Fatalf("an allow entry with a reason must let it through: %v", err)
+	err = run(fwd, pinFile, manifest, allow)
+	if err == nil || !strings.Contains(err.Error(), "served by no pin") {
+		t.Fatalf("a route served by no pin must fail even when allow-listed, got %v", err)
 	}
 }

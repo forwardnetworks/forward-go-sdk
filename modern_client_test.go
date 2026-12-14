@@ -6,6 +6,7 @@ import (
 )
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -132,5 +133,42 @@ func TestResourceCRUDRoutes(t *testing.T) {
 	taskID, _, err := client.CollectorTasks.Start(ctx, "workspace-1")
 	if err != nil || taskID != "P1234" {
 		t.Fatalf("CollectorTasks.Start() = %q, %v", taskID, err)
+	}
+}
+
+// A workspace can be scoped to controller-managed setups alone
+// (CreateWorkspaceNetworkRequest.java accepts any one non-empty source list),
+// and omitting them must send no key so the appserver applies its own default.
+func TestCreateWorkspaceControllerManagedSetups(t *testing.T) {
+	t.Parallel()
+
+	var bodies []string
+	var mu sync.Mutex
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		bodies = append(bodies, r.Method+" "+r.URL.Path+" "+string(bytes.TrimSpace(body)))
+		mu.Unlock()
+		_, _ = io.WriteString(w, `{"id":"workspace-1","parentId":"parent"}`)
+	}))
+	defer server.Close()
+
+	client := newTestClient(t, server.URL)
+	for _, request := range []domain.WorkspaceNetworkRequest{
+		{Name: "change", ControllerManagedSetups: []string{"aci-1"}},
+		{Name: "change", Devices: []string{"r1"}},
+	} {
+		if _, _, err := client.Networks.CreateWorkspace(context.Background(), "parent", request); err != nil {
+			t.Fatalf("CreateWorkspace() = %v", err)
+		}
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	want := []string{
+		`POST /api/networks/parent/workspaces {"name":"change","controllerManagedSetups":["aci-1"]}`,
+		`POST /api/networks/parent/workspaces {"name":"change","devices":["r1"]}`,
+	}
+	if len(bodies) != 2 || bodies[0] != want[0] || bodies[1] != want[1] {
+		t.Fatalf("requests = %q, want %q", bodies, want)
 	}
 }

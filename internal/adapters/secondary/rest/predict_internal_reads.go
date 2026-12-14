@@ -265,11 +265,20 @@ func (s *Predict) ConfigNodeDevices(ctx context.Context, snapshotID string) (jso
 	if err := (*service)(s).failClosed(); err != nil {
 		return nil, nil, err
 	}
+	if s != nil {
+		if err := s.client.requireCapability(ports.CapabilityConfigNodes); err != nil {
+			return nil, nil, err
+		}
+	}
 	path, err := internalSnapshotPath(snapshotID, "config-nodes")
 	if err != nil {
 		return nil, nil, err
 	}
-	return s.internalGet(ctx, path, url.Values{"devices": []string{""}}, "Predict.ConfigNodeDevices")
+	out, resp, err := s.internalGet(ctx, path, url.Values{"devices": []string{""}}, "Predict.ConfigNodeDevices")
+	if err == nil {
+		s.client.observeCapability(ports.CapabilityConfigNodes)
+	}
+	return out, resp, err
 }
 
 // ConfigNodes returns the modeled config nodes on a device, one per VRF with direct, local or static routes, as {"configNodes": [...]} (GET
@@ -278,6 +287,11 @@ func (s *Predict) ConfigNodeDevices(ctx context.Context, snapshotID string) (jso
 func (s *Predict) ConfigNodes(ctx context.Context, snapshotID, device, vrf string) (json.RawMessage, *ports.Response, error) {
 	if err := (*service)(s).failClosed(); err != nil {
 		return nil, nil, err
+	}
+	if s != nil {
+		if err := s.client.requireCapability(ports.CapabilityConfigNodes); err != nil {
+			return nil, nil, err
+		}
 	}
 	device = strings.TrimSpace(device)
 	if device == "" {
@@ -291,5 +305,9 @@ func (s *Predict) ConfigNodes(ctx context.Context, snapshotID, device, vrf strin
 	if vrf = strings.TrimSpace(vrf); vrf != "" {
 		query.Set("vrfName", vrf)
 	}
-	return s.internalGet(ctx, path, query, "Predict.ConfigNodes")
+	out, resp, err := s.internalGet(ctx, path, query, "Predict.ConfigNodes")
+	if err == nil {
+		s.client.observeCapability(ports.CapabilityConfigNodes)
+	}
+	return out, resp, err
 }

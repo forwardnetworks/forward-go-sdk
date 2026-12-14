@@ -247,3 +247,29 @@ func TestUsersDelete(t *testing.T) {
 		t.Fatal("an empty user ID must be refused")
 	}
 }
+
+// passwordSetAt is an Instant in Forward: some deployments send it as an ISO
+// string and others as a number (epoch seconds, possibly fractional, or epoch
+// milliseconds). A number must not fail the whole session decode, and callers
+// keep reading one string form.
+func TestUsersCurrentSessionPasswordSetAtShapes(t *testing.T) {
+	t.Parallel()
+
+	for body, want := range map[string]string{
+		`"2026-09-01T00:00:00Z"`: "2026-09-01T00:00:00Z",
+		`1788220800`:             "2026-09-01T00:00:00Z",
+		`1788220800.250000000`:   "2026-09-01T00:00:00.25Z",
+		`1.7882208E9`:            "2026-09-01T00:00:00Z",
+		`1788220800250`:          "2026-09-01T00:00:00.25Z",
+		`null`:                   "",
+	} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = io.WriteString(w, `{"user":{"id":"12"},"roles":{"org":[],"network":{}},"impersonator":"support@fwd","passwordSetAt":`+body+`}`)
+		}))
+		got, _, err := newTestClient(t, server.URL).Users.CurrentSession(context.Background())
+		server.Close()
+		if err != nil || got.PasswordSetAt != want || got.User.ID != "12" || got.Impersonator != "support@fwd" {
+			t.Errorf("passwordSetAt %s: got %+v, %v; want %q", body, got, err, want)
+		}
+	}
+}

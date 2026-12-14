@@ -23,6 +23,9 @@ const (
 	LabelMixed Label = "mixed"
 	// LabelUnverified: no request could be recorded; the entry is listed in testdata/label_unrecorded.txt.
 	LabelUnverified Label = "unverified"
+	// LabelNext: the route is in Forward's published files at the primary pin and not at the stable pin. It is decided by
+	// cmd/coveragegen from both pins' files; this package's request labels only know the stable pin's.
+	LabelNext Label = "next"
 )
 
 // LabelOf computes the label of a set of counted requests (see Counted): none gives LabelUnverified; otherwise
@@ -141,6 +144,10 @@ func EvaluateLabels(ops []Operation, entries []Entry, recorded []Recorded, table
 		known[k] = true
 		counted := Counted(ops, e, recorded, tabled)
 		label := LabelOf(ops, counted)
+		// ops is the stable pin's, so a next route reads as preview here; "cmd/coveragegen -check" verifies the next.
+		if label == LabelPreview && e.API == LabelNext {
+			label = LabelNext
+		}
 		exp := label == LabelMixed && IncludesExperimental(ops, counted)
 		results = append(results, LabelResult{Method: e.Method, Route: e.Route, Label: label, APIExperimental: exp})
 		add := func(detail string) {
@@ -245,12 +252,20 @@ func ApplyLabels(manifest []byte, results []LabelResult) ([]byte, error) {
 			if cov > 0 {
 				sep = string(manifest[o.members[cov-1].valEnd:o.members[cov].keyStart])
 			}
+			// Members at the head of the object go in one cut up to the first member that stays.
+			head := 0
+			for head < len(o.members) && (o.members[head].key == "api" || o.members[head].key == "api_experimental") {
+				head++
+			}
+			if head == len(o.members) {
+				return nil, fmt.Errorf("published: entry %s %s has no member but the labels", r.Method, r.Route)
+			}
+			if head > 0 {
+				edits = append(edits, edit{o.members[0].keyStart, o.members[head].keyStart, ""})
+			}
 			for i, m := range o.members {
-				if m.key != "api" && m.key != "api_experimental" {
+				if i < head || (m.key != "api" && m.key != "api_experimental") {
 					continue
-				}
-				if i == 0 {
-					return nil, fmt.Errorf("published: entry %s %s begins with %q", r.Method, r.Route, m.key)
 				}
 				edits = append(edits, edit{o.members[i-1].valEnd, m.valEnd, ""})
 			}

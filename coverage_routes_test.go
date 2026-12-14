@@ -84,6 +84,9 @@ type wireRequest struct{ method, path string }
 // the one value its consumer sends. Keyed by symbol, then argument index
 // (index 0 is the context).
 var wireArgOverrides = map[string]map[int]any{
+	// The request as it was when testdata/wire_golden.txt was recorded. A field added since would change a frozen symbol's
+	// body; TestCreateWorkspaceControllerManagedSetups asserts ControllerManagedSetups on the wire instead.
+	"Networks.CreateWorkspace":                              {2: domain.WorkspaceNetworkRequest{Name: "v1", Note: "v1", Devices: []string{"v1"}, CloudAccounts: []string{"v1"}, VCenters: []string{"v1"}, Omissions: []string{"v1"}, RetentionDays: domain.Ptr(int32(1))}},
 	"EdgeAssets.AddInferredHosts":                           {3: []int64{101, 102}},
 	"CloudManagedSetups.CreateMeraki":                       {2: domain.NewMerakiSetup{Name: "m1", APIKeyID: "k1", CredentialID: "c1", TestResult: &domain.MerakiTestResult{SavedAt: "2026-01-01T00:00:00Z"}}},
 	"CloudManagedSetups.PatchMeraki":                        {3: domain.MerakiSetupPatch{Collect: domain.Ptr(false)}},
@@ -293,8 +296,10 @@ func recordRequestsAs(t *testing.T, symbol string, mode domain.AuthMode) []wireR
 		t.Fatalf("%s: no method %s on %s", symbol, methodName, service.Type())
 	}
 
-	// Pollers and waits would otherwise run until their own deadlines.
-	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	// Pollers and waits would otherwise run until their own deadlines. Wide, as in callManifestSymbol: under -race a first
+	// request can miss 300ms, so the next principal mode is tried and a browser client's CSRF preflight is all that is
+	// recorded, which no manifest route declares.
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	args := make([]reflect.Value, method.Type().NumIn())
 	for i := range args {
@@ -333,7 +338,7 @@ func synthesize(t reflect.Type, depth int) reflect.Value {
 	case reflect.TypeOf(time.Duration(0)):
 		// Zero means "use the default" for every Duration option in the SDK (timeouts, poll intervals). A
 		// non-zero value is read as a real limit: 10ms once made Upload time out before the recording server
-		// answered under -race load, and the 300ms context in recordRequestsAs bounds any wait that remains.
+		// answered under -race load, and the context in recordRequestsAs bounds any wait that remains.
 		return reflect.Zero(t)
 	case reflect.TypeOf(time.Time{}):
 		return reflect.ValueOf(time.Unix(1790000000, 0))

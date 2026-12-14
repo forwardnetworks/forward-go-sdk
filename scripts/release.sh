@@ -9,6 +9,13 @@
 # pushes the same way; Go never selects a pre-release for @latest, so consumers get it only by naming it.
 set -euo pipefail
 
+# CI mode (SKIP_IDENTITY_CHECK, see release-check.sh) is for a pod's gate run only. Refuse it before anything else runs:
+# any value counts, even empty, so a release can never be cut with the identity check skipped.
+if [[ -n "${SKIP_IDENTITY_CHECK+set}" ]]; then
+  echo "release.sh refuses to run with SKIP_IDENTITY_CHECK set: that mode is for CI gate runs, not releases" >&2
+  exit 1
+fi
+
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 tag="${1:-}"
 message="${2:-}"

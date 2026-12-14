@@ -14,6 +14,9 @@ var ErrAuthentication = domain.ErrAuthentication
 var ErrCheckFieldNotAllowed = domain.ErrCheckFieldNotAllowed
 var ErrCollectionAlreadyInProgress = domain.ErrCollectionAlreadyInProgress
 var ErrEndpointNotServed = domain.ErrEndpointNotServed
+
+// ErrUnsupportedOnBuild matches the error of a method the capability profile blocks on this Forward build.
+var ErrUnsupportedOnBuild = domain.ErrUnsupportedOnBuild
 var ErrEndpointProfileInUse = domain.ErrEndpointProfileInUse
 var ErrFeatureGated = domain.ErrFeatureGated
 var ErrGlobalDefaultNotAllowed = domain.ErrGlobalDefaultNotAllowed
@@ -40,6 +43,7 @@ const ErrorKindAuthentication = domain.ErrorKindAuthentication
 const ErrorKindCheckFieldNotAllowed = domain.ErrorKindCheckFieldNotAllowed
 const ErrorKindCollectionAlreadyInProgress = domain.ErrorKindCollectionAlreadyInProgress
 const ErrorKindEndpointNotServed = domain.ErrorKindEndpointNotServed
+const ErrorKindUnsupportedOnBuild = domain.ErrorKindUnsupportedOnBuild
 const ErrorKindEndpointProfileInUse = domain.ErrorKindEndpointProfileInUse
 const ErrorKindFeatureGated = domain.ErrorKindFeatureGated
 const ErrorKindGlobalDefaultNotAllowed = domain.ErrorKindGlobalDefaultNotAllowed
@@ -516,6 +520,8 @@ type L2VPNConnectionError = domain.L2VPNConnectionError
 type L2VPNConnectionFilter = domain.L2VPNConnectionFilter
 type L2VPNConnectionsResult = domain.L2VPNConnectionsResult
 type L3VPN = domain.L3VPN
+type L3TransitNetwork = domain.L3TransitNetwork
+type L3TransitNetworkPatch = domain.L3TransitNetworkPatch
 type LocationBulkPatch = domain.LocationBulkPatch
 type NetworkEndpoint = domain.NetworkEndpoint
 type NetworkEndpointsPatch = domain.NetworkEndpointsPatch

@@ -2,12 +2,24 @@
 #
 #   METHOD /route [pin=NAME[,NAME]]  # why it is allowed
 #
-# Without pin= the route may be unmapped at every pin; with pin= only at those named in scripts/forward-pins.
+# Without pin= the entry names no pin, but the route must still be mapped at one: a route no pin serves always fails. With pin=
+# the route may be unmapped only at the pins named (names are those in scripts/forward-pins).
 # A reason after # is required. Every other manifest route is mapped at both pins. Add a line only for a route you have
-# confirmed is served some other way (a servlet filter, or a build that has it while a pin does not), and remove it when the pin
-# catches up. routecheck says when an entry is unused.
+# confirmed one pin serves and another does not, and remove it when the pin catches up. routecheck fails on an entry for a
+# route every pin serves or no pin serves, and on a listed route that a method not gated on its capability sends
+# (testdata/route_builds.txt records the pins of each route).
 GET /api/internal/snapshots/{snapshotId}/config-nodes pin=stable  # the config-node debug reads (BenchmarkController getConfigNodeDevices / getConfigNodes) are mapped at the primary pin but not at the stable pin 6bc6d4fbb06 (26.11.2-01); a stable build answers 404 (ErrEndpointNotServed); remove when the stable pin maps them
 GET /api/internal/snapshots/{snapshotId}/devices/{deviceName}/config-nodes pin=stable  # same
 POST /api/networks/{networkId}/bgp-prefix-search pin=primary  # Forward's 1.0.0 line replaced it with rp-prefix-* from 1.0.0-261118; use Routing.RPPrefix*
 POST /api/networks/{networkId}/bgp-prefix-trace pin=primary  # Forward's 1.0.0 line replaced it with rp-prefix-* from 1.0.0-261118; use Routing.RPPrefix*
 POST /api/networks/{networkId}/bgp-prefix-details pin=primary  # Forward's 1.0.0 line replaced it with rp-prefix-* from 1.0.0-261118; use Routing.RPPrefix*
+GET /api/networks/{networkId}/l3-transit-networks pin=stable  # the L3 transit network routes (L3TransitNetworkController) are mapped at the primary pin but not at the stable pin 6bc6d4fbb06 (26.11.2-01); their methods are gated on l3-transit-networks; remove when the stable pin maps them
+PUT /api/networks/{networkId}/l3-transit-networks pin=stable  # same
+POST /api/networks/{networkId}/l3-transit-networks pin=stable  # same
+GET /api/networks/{networkId}/l3-transit-networks/{name} pin=stable  # same
+PUT /api/networks/{networkId}/l3-transit-networks/{name} pin=stable  # same
+PATCH /api/networks/{networkId}/l3-transit-networks/{name} pin=stable  # same
+DELETE /api/networks/{networkId}/l3-transit-networks/{name} pin=stable  # same
+GET /api/networks/{networkId}/l3-transit-networks/{name}/connections pin=stable  # same
+POST /api/networks/{networkId}/l3-transit-networks/{name}/connections pin=stable  # same
+DELETE /api/networks/{networkId}/l3-transit-networks/{name}/connections pin=stable  # same

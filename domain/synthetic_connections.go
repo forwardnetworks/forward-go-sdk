@@ -115,3 +115,22 @@ type L2VPNConnectionFilter struct {
 	Port   string
 	VLAN   string
 }
+
+// L3TransitNetwork is one L3 transit network (L3TransitNetworkController): what Forward's master line merges L3 VPNs and
+// intranet nodes into. CanReceiveTraffic false is an L3 VPN and true an intranet node. QueryID and QueryResult are as on
+// IntranetNode.
+type L3TransitNetwork struct {
+	Name              string                      `json:"name"`
+	CanReceiveTraffic bool                        `json:"canReceiveTraffic"`
+	Connections       []SyntheticConnection       `json:"connections"`
+	QueryID           string                      `json:"queryId,omitempty"`
+	QueryResult       *SyntheticConnectionsResult `json:"queryResult,omitempty"`
+}
+
+// L3TransitNetworkPatch changes only the fields that are set (L3TransitNetworkPatch on the appserver). A nil field is left
+// alone; a QueryID pointing at "" removes the query.
+type L3TransitNetworkPatch struct {
+	CanReceiveTraffic *bool
+	Connections       *[]SyntheticConnection
+	QueryID           *string
+}

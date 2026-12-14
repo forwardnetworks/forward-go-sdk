@@ -4,7 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
+	"strconv"
 	"strings"
+	"time"
 )
 
 // User is a Forward user account. Forward serializes id, username, email, enabled, lastActive, authSource (LOCAL, SAML, LDAP, TACACS,
@@ -24,13 +27,46 @@ type User struct {
 }
 
 // UserSession is the caller's own session (GET /api/users/current): the user, the roles in effect for this session, the access control
-// groups the user is in, who is impersonating (if anyone), and when the password was last set.
+// groups the user is in, who is impersonating (if anyone), and when the password was last set. PasswordSetAt is an RFC 3339 instant
+// whether Forward sent a string or an epoch number, and empty when it was not stated.
 type UserSession struct {
 	User          User         `json:"user"`
 	Roles         SessionRoles `json:"roles"`
 	GroupIDs      []string     `json:"groupIds,omitempty"`
 	Impersonator  string       `json:"impersonator,omitempty"`
 	PasswordSetAt string       `json:"passwordSetAt,omitempty"`
+}
+
+// UnmarshalJSON reads passwordSetAt as a string or as an epoch number.
+func (u *UserSession) UnmarshalJSON(data []byte) error {
+	type plain UserSession
+	raw := struct {
+		*plain
+		PasswordSetAt json.RawMessage `json:"passwordSetAt"`
+	}{plain: (*plain)(u)}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	value := bytes.TrimSpace(raw.PasswordSetAt)
+	switch {
+	case len(value) == 0 || string(value) == "null":
+		u.PasswordSetAt = ""
+	case value[0] == '"':
+		return json.Unmarshal(value, &u.PasswordSetAt)
+	default:
+		n, err := strconv.ParseFloat(string(value), 64)
+		if err != nil {
+			return fmt.Errorf("passwordSetAt: %s is neither a string nor a number", value)
+		}
+		// Below 1e11 the number is in seconds (the year 5138), above it milliseconds.
+		if n >= 1e11 {
+			n /= 1000
+		}
+		whole, fraction := math.Modf(n)
+		// A float64 holds a present-day epoch to about a quarter microsecond, so round to microseconds.
+		u.PasswordSetAt = time.Unix(int64(whole), int64(math.Round(fraction*1e6))*1000).UTC().Format(time.RFC3339Nano)
+	}
+	return nil
 }
 
 // SessionRoles are the roles in effect for a session: access-control-group grants merged in and workspace inheritance applied, so they can

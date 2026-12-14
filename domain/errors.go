@@ -48,6 +48,9 @@ const (
 	// ErrorKindNetworkNotFound, a route that exists and found no such network.
 	ErrorKindEndpointNotServed ErrorKind = "endpoint-not-served"
 	ErrorKindNetworkNotFound   ErrorKind = "network-not-found"
+	// ErrorKindUnsupportedOnBuild is the SDK refusing, before any request, a route the capability profile says this
+	// Forward build does not serve. IsErrorKind reports it for an UnsupportedCapabilityError.
+	ErrorKindUnsupportedOnBuild ErrorKind = "unsupported-on-build"
 	// ErrorKindServiceNowInstanceAsleep is a 409 whose message is "ServiceNow instance is hibernating" or "ServiceNow instance is suspended":
 	// the customer's ServiceNow developer or trial instance is not running (Forward's ServiceNowApiUtils.classifyOkBody reads ServiceNow's
 	// 200 wake-up page and refuses the call). Nothing was created. Retrying later, once the instance is woken, can work; the 409 "Unknown

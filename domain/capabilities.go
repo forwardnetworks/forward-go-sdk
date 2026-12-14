@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 )
@@ -17,7 +18,18 @@ const (
 	CapabilityPredict                     Capability = "predict"
 	CapabilityStructuredBGPAdvertisements Capability = "structured-bgp-advertisements"
 	CapabilityCollectorProgress           Capability = "collector-progress"
+
+	// The capabilities below gate routes that only some of the pinned Forward builds serve (testdata/route_builds.txt), so
+	// each belongs to those routes' methods alone: cmd/routecheck derives the capability table from them and ignores a
+	// capability that a route served everywhere also needs.
+	CapabilityL3TransitNetworks Capability = "l3-transit-networks"
+	CapabilityConfigNodes       Capability = "config-nodes"
+	CapabilityBGPPrefix         Capability = "bgp-prefix"
 )
+
+// ErrUnsupportedOnBuild matches, with errors.Is, the error a gated method returns, before any request, when the profile
+// says the Forward build does not have the capability.
+var ErrUnsupportedOnBuild = errors.New("forward: not supported on this Forward build")
 
 // CapabilitySupport is deliberately tri-state. Unknown means the SDK has not
 // been given a build profile and will attempt the endpoint; it never guesses
@@ -65,3 +77,6 @@ func (e *UnsupportedCapabilityError) Error() string {
 	}
 	return fmt.Sprintf("forward: capability %q is unsupported by %s", e.Capability, detail)
 }
+
+// Is reports that an unsupported capability is ErrUnsupportedOnBuild.
+func (e *UnsupportedCapabilityError) Is(target error) bool { return target == ErrUnsupportedOnBuild }

@@ -77,6 +77,11 @@ func (s *Routing) PrefixSearch(ctx context.Context, networkID, snapshotID string
 	if err := (*service)(s).failClosed(); err != nil {
 		return nil, nil, err
 	}
+	if s != nil {
+		if err := s.client.requireCapability(ports.CapabilityBGPPrefix); err != nil {
+			return nil, nil, err
+		}
+	}
 	if strings.TrimSpace(query.Prefix) == "" {
 		return nil, nil, errors.New("forward: prefix is required")
 	}
@@ -87,6 +92,9 @@ func (s *Routing) PrefixSearch(ctx context.Context, networkID, snapshotID string
 	query.OriginatedFromKey = keyFor(query.OriginatedFrom, query.OriginatedFromKey)
 	out := new(ports.RoutingPrefixSearchResult)
 	resp, err := s.post(ctx, networkID, "bgp-prefix-search", snapshotID, "Routing.PrefixSearch", query, out)
+	if err == nil {
+		s.client.observeCapability(ports.CapabilityBGPPrefix)
+	}
 	return out, resp, err
 }
 
@@ -104,6 +112,11 @@ func (s *Routing) PrefixTrace(ctx context.Context, networkID, snapshotID string,
 	if err := (*service)(s).failClosed(); err != nil {
 		return nil, nil, err
 	}
+	if s != nil {
+		if err := s.client.requireCapability(ports.CapabilityBGPPrefix); err != nil {
+			return nil, nil, err
+		}
+	}
 	request.Router.Device = strings.TrimSpace(request.Router.Device)
 	request.OriginatedFrom.Device = strings.TrimSpace(request.OriginatedFrom.Device)
 	if strings.TrimSpace(request.Prefix) == "" || request.Router.Device == "" || request.OriginatedFrom.Device == "" || request.Outcome == "" {
@@ -116,6 +129,9 @@ func (s *Routing) PrefixTrace(ctx context.Context, networkID, snapshotID string,
 	request.OriginatedFromKey = keyFor(&request.OriginatedFrom, request.OriginatedFromKey)
 	var out [][]ports.RoutingNode
 	resp, err := s.post(ctx, networkID, "bgp-prefix-trace", snapshotID, "Routing.PrefixTrace", request, &out)
+	if err == nil {
+		s.client.observeCapability(ports.CapabilityBGPPrefix)
+	}
 	return out, resp, err
 }
 
@@ -123,6 +139,11 @@ func (s *Routing) PrefixTrace(ctx context.Context, networkID, snapshotID string,
 func (s *Routing) PrefixDetails(ctx context.Context, networkID, snapshotID string, request ports.RoutingPrefixDetailsRequest) (*ports.RoutingPrefixDetails, *ports.Response, error) {
 	if err := (*service)(s).failClosed(); err != nil {
 		return nil, nil, err
+	}
+	if s != nil {
+		if err := s.client.requireCapability(ports.CapabilityBGPPrefix); err != nil {
+			return nil, nil, err
+		}
 	}
 	request.Node.Device = strings.TrimSpace(request.Node.Device)
 	if strings.TrimSpace(request.Prefix) == "" || request.Node.Device == "" {
@@ -137,6 +158,7 @@ func (s *Routing) PrefixDetails(ctx context.Context, networkID, snapshotID strin
 	if err := decodeLookup(raw, out); err != nil {
 		return nil, resp, err
 	}
+	s.client.observeCapability(ports.CapabilityBGPPrefix)
 	return out, resp, nil
 }
 

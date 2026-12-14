@@ -25,13 +25,14 @@ type NetworkUpdate struct {
 // WorkspaceNetworkRequest creates a network scoped to selected parent-network
 // sources. Leave RetentionDays nil to use the appliance default.
 type WorkspaceNetworkRequest struct {
-	Name          string   `json:"name"`
-	Note          string   `json:"note,omitempty"`
-	Devices       []string `json:"devices,omitempty"`
-	CloudAccounts []string `json:"cloudAccounts,omitempty"`
-	VCenters      []string `json:"vcenters,omitempty"`
-	Omissions     []string `json:"omissions,omitempty"`
-	RetentionDays *int32   `json:"retentionDays,omitempty"`
+	Name                    string   `json:"name"`
+	Note                    string   `json:"note,omitempty"`
+	Devices                 []string `json:"devices,omitempty"`
+	ControllerManagedSetups []string `json:"controllerManagedSetups,omitempty"`
+	CloudAccounts           []string `json:"cloudAccounts,omitempty"`
+	VCenters                []string `json:"vcenters,omitempty"`
+	Omissions               []string `json:"omissions,omitempty"`
+	RetentionDays           *int32   `json:"retentionDays,omitempty"`
 }
 
 // PathSearchRequest asks what a packet does between two points.

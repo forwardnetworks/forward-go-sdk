@@ -77,6 +77,8 @@ func (e *ErrorResponse) Is(target error) bool {
 		return e.Kind == ErrorKindActionNotSupported
 	case ErrServiceNowInstanceAsleep:
 		return e.Kind == ErrorKindServiceNowInstanceAsleep
+	case ErrUnsupportedOnBuild:
+		return e.Kind == ErrorKindUnsupportedOnBuild
 	case ErrNetworkNotFound:
 		return e.Kind == ErrorKindNetworkNotFound
 	case ErrAuthentication:
@@ -131,6 +133,9 @@ func IsStatus(err error, statusCode int) bool {
 
 // IsErrorKind reports whether err is a classified Forward API error.
 func IsErrorKind(err error, kind ErrorKind) bool {
+	if kind == ErrorKindUnsupportedOnBuild && errors.Is(err, ErrUnsupportedOnBuild) {
+		return true // refused by the SDK itself, so there is no ErrorResponse
+	}
 	var apiErr *ErrorResponse
 	return errors.As(err, &apiErr) && apiErr.Kind == kind
 }

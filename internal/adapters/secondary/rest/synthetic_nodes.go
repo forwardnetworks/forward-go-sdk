@@ -312,8 +312,8 @@ func (s *SyntheticNodes) List(ctx context.Context, networkID string, kind ports.
 	}
 	req = markOperation(req, kind.OpName("List"))
 	resp, err := s.client.doRequired(req, &result)
-	if ports.IsStatus(err, http.StatusNotFound) {
-		// A network with no such collection is not an error; it has none.
+	if ports.IsGone(err) {
+		// A network with no such collection is not an error; it has none. A route this build does not serve is.
 		return nil, resp, nil
 	}
 	return result.Items, resp, err

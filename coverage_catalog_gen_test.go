@@ -2259,6 +2259,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SyntheticNodes.AddL2Connection": {
 		{Method: "POST", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}/connections"},
 	},
+	"SyntheticNodes.AddL3TransitConnection": {
+		{Method: "POST", Route: "/api/networks/{networkId}/l3-transit-networks/{name}/connections"},
+	},
 	"SyntheticNodes.Backdate": {
 		{Method: "POST", Route: "/api/networks/{networkId}/adjacent-networks"},
 		{Method: "POST", Route: "/api/networks/{networkId}/internet-node"},
@@ -2266,8 +2269,14 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 		{Method: "POST", Route: "/api/networks/{networkId}/l2-vpns"},
 		{Method: "POST", Route: "/api/networks/{networkId}/l3-vpns"},
 	},
+	"SyntheticNodes.BackdateL3TransitNetworks": {
+		{Method: "POST", Route: "/api/networks/{networkId}/l3-transit-networks"},
+	},
 	"SyntheticNodes.CompatibleQueries": {
 		{Method: "GET", Route: "/api/synthetic-device-queries"},
+	},
+	"SyntheticNodes.ComputeL3TransitQuery": {
+		{Method: "POST", Route: "/api/networks/{networkId}/l3-transit-networks"},
 	},
 	"SyntheticNodes.ComputeQuery": {
 		{Method: "POST", Route: "/api/networks/{networkId}/adjacent-networks"},
@@ -2309,6 +2318,12 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SyntheticNodes.DeleteL2Connections": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}/connections"},
 	},
+	"SyntheticNodes.DeleteL3TransitConnections": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/l3-transit-networks/{name}/connections"},
+	},
+	"SyntheticNodes.DeleteL3TransitNetwork": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/l3-transit-networks/{name}"},
+	},
 	"SyntheticNodes.DeleteL3VPN": {
 		{Method: "DELETE", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}"},
 	},
@@ -2328,6 +2343,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SyntheticNodes.GetIntranetNode": {
 		{Method: "GET", Route: "/api/networks/{networkId}/intranet-nodes/{nodeName}"},
 	},
+	"SyntheticNodes.GetL3TransitNetwork": {
+		{Method: "GET", Route: "/api/networks/{networkId}/l3-transit-networks/{name}"},
+	},
 	"SyntheticNodes.GetL3VPN": {
 		{Method: "GET", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}"},
 	},
@@ -2336,6 +2354,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"SyntheticNodes.L2Connections": {
 		{Method: "GET", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}/connections"},
+	},
+	"SyntheticNodes.L3TransitConnections": {
+		{Method: "GET", Route: "/api/networks/{networkId}/l3-transit-networks/{name}/connections"},
 	},
 	"SyntheticNodes.List": {
 		{Method: "GET", Route: "/api/networks/{networkId}/adjacent-networks"},
@@ -2349,11 +2370,22 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SyntheticNodes.ListIntranetNodes": {
 		{Method: "GET", Route: "/api/networks/{networkId}/intranet-nodes"},
 	},
+	"SyntheticNodes.ListL3Networks": {
+		{Method: "GET", Route: "/api/networks/{networkId}/intranet-nodes"},
+		{Method: "GET", Route: "/api/networks/{networkId}/l3-transit-networks"},
+		{Method: "GET", Route: "/api/networks/{networkId}/l3-vpns"},
+	},
+	"SyntheticNodes.ListL3TransitNetworks": {
+		{Method: "GET", Route: "/api/networks/{networkId}/l3-transit-networks"},
+	},
 	"SyntheticNodes.ListL3VPNs": {
 		{Method: "GET", Route: "/api/networks/{networkId}/l3-vpns"},
 	},
 	"SyntheticNodes.PatchEncryptor": {
 		{Method: "PATCH", Route: "/api/networks/{networkId}/encryptors/{deviceName}"},
+	},
+	"SyntheticNodes.PatchL3TransitNetwork": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/l3-transit-networks/{name}"},
 	},
 	"SyntheticNodes.Put": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/internet-node"},
@@ -2372,6 +2404,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"SyntheticNodes.PutL2VPN": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/l2-vpns/{l2VpnName}"},
 	},
+	"SyntheticNodes.PutL3TransitNetwork": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/l3-transit-networks/{name}"},
+	},
 	"SyntheticNodes.PutL3VPN": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/l3-vpns/{l3VpnName}"},
 	},
@@ -2383,6 +2418,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"SyntheticNodes.ReplaceL2VPNs": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/l2-vpns"},
+	},
+	"SyntheticNodes.ReplaceL3TransitNetworks": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/l3-transit-networks"},
 	},
 	"SyntheticNodes.ReplaceL3VPNs": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/l3-vpns"},

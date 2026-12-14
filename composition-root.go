@@ -512,6 +512,13 @@ const (
 	AuthModeNone      = domain.AuthModeNone
 )
 
+// ProfileFromVersion builds the CapabilityProfile of a build from its track ("primary", "stable" or "stable-release") and
+// its /api/version body, to set as Config.Capabilities on the client of that track. It fails open: a build the SDK has not
+// checked restricts nothing.
+func ProfileFromVersion(track string, version ports.APIVersion) CapabilityProfile {
+	return domain.ProfileFromVersion(track, version)
+}
+
 // CapabilityProfile is what Config.Capabilities declares about the target appliance build.
 type CapabilityProfile = domain.CapabilityProfile
 

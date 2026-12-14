@@ -739,6 +739,47 @@ type Trace interface {
 // SyntheticNodes is the SyntheticNodes API family: what Client.SyntheticNodes sends. A method may be added in any release; a type that implements this
 // port to fake it should embed the interface.
 type SyntheticNodes interface {
+	// The L3 transit network methods below are Preview: L3TransitNetworkController is mapped on Forward's master line (pin
+	// 46993a8f8c9) and not on the released 26.11 line, so each returns ErrUnsupportedOnBuild, sending nothing, when the
+	// capability profile marks CapabilityL3TransitNetworks unsupported.
+
+	// ListL3TransitNetworks returns the network's L3 transit networks (GET .../l3-transit-networks).
+	ListL3TransitNetworks(ctx context.Context, networkID string) ([]L3TransitNetwork, *Response, error)
+
+	// ReplaceL3TransitNetworks REPLACES every L3 transit network of the network, L3 VPNs and intranet nodes included. An
+	// empty list is refused unless allowEmpty.
+	ReplaceL3TransitNetworks(ctx context.Context, networkID string, networks []L3TransitNetwork, allowEmpty bool) (*Response, error)
+
+	// GetL3TransitNetwork returns one network, or (nil, nil) when it does not exist.
+	GetL3TransitNetwork(ctx context.Context, networkID, name string) (*L3TransitNetwork, *Response, error)
+
+	// PutL3TransitNetwork creates or replaces one network. An empty network.Name takes name; a different one is refused.
+	PutL3TransitNetwork(ctx context.Context, networkID, name string, network L3TransitNetwork) (*Response, error)
+
+	// PatchL3TransitNetwork changes the set fields and returns the network as Forward now holds it.
+	PatchL3TransitNetwork(ctx context.Context, networkID, name string, patch L3TransitNetworkPatch) (*L3TransitNetwork, *Response, error)
+
+	// DeleteL3TransitNetwork removes one network. A 404 for a missing network is success.
+	DeleteL3TransitNetwork(ctx context.Context, networkID, name string) (*Response, error)
+
+	// L3TransitConnections returns the network's connections that match filter.
+	L3TransitConnections(ctx context.Context, networkID, name string, filter SyntheticConnectionFilter) ([]SyntheticConnection, *Response, error)
+
+	// AddL3TransitConnection adds one connection.
+	AddL3TransitConnection(ctx context.Context, networkID, name string, connection SyntheticConnection) (*Response, error)
+
+	// DeleteL3TransitConnections removes the connections filter selects and returns them. A filter with no field set
+	// removes EVERY connection and is refused unless allowAll.
+	DeleteL3TransitConnections(ctx context.Context, networkID, name string, filter SyntheticConnectionFilter, allowAll bool) ([]SyntheticConnection, *Response, error)
+
+	// BackdateL3TransitNetworks applies the current L3 transit networks from snapshotID onward and INVALIDATES every
+	// snapshot from that one on (POST ?action=backdate&snapshotId=).
+	BackdateL3TransitNetworks(ctx context.Context, networkID, snapshotID string) (*Response, error)
+
+	// ComputeL3TransitQuery runs queryID as Forward would for an L3 transit network, changing nothing (POST
+	// ?action=computeNqeBasedConnections&queryId=).
+	ComputeL3TransitQuery(ctx context.Context, networkID, queryID string) (*SyntheticConnectionsResult, *Response, error)
+
 	// Backdate applies the network's CURRENT configuration of this kind of synthetic device from snapshotID onward and INVALIDATES every
 	// snapshot from that one on, so they reprocess and their answers are unavailable until they finish -- the Forward UI's "backdate". POST
 	// ?op=backdate&snapshotId= on the kind's collection route, or the internet node's own route (e.g. InternetNodeService.backdateTo:

@@ -7,10 +7,16 @@
 #
 # Environment:
 #   ALLOW_DIRTY=1   skip the clean-tree check (for a gate run mid-work; never for a release)
+#   SKIP_IDENTITY_CHECK=1   CI mode: skip only the git user.email check (release.sh refuses this variable)
 #   RACE_RUNS=3     how many times to run `go test -race -count=2 ./...`
 #   FWD_SRC=...     Forward source git dir for the route check and the published API check (default ~/src/fwd)
 #   ROUTECHECK=1    fail instead of skipping when either check against Forward cannot run (release.sh sets it)
 set -euo pipefail
+
+# Read the CI-mode flag once and remove it from the environment before any child process starts. release.sh refuses the
+# variable, so it must not reach the go test steps below (the tests that run release.sh would otherwise fail in CI mode).
+skip_identity="${SKIP_IDENTITY_CHECK:-}"
+unset SKIP_IDENTITY_CHECK
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 RACE_RUNS="${RACE_RUNS:-3}"
@@ -25,8 +31,14 @@ step() { printf '\n== %s\n' "$*"; }
 fail() { printf '\nrelease-check FAILED: %s\n' "$*" >&2; exit 1; }
 
 step "identity and tree"
-email="$(git config user.email || true)"
-[[ "${email}" == "${EXPECTED_EMAIL}" ]] || fail "git user.email is '${email}', want ${EXPECTED_EMAIL} (see commit-identity memory)"
+# CI mode: a Forgejo Actions pod is not the release owner, so it skips only this email comparison. The clean-tree check
+# below still runs. release.sh refuses to run whenever SKIP_IDENTITY_CHECK is set, so a release never uses the mode.
+if [[ "${skip_identity}" == "1" ]]; then
+  echo "identity check skipped: SKIP_IDENTITY_CHECK=1 (CI mode; git user.email is not compared)"
+else
+  email="$(git config user.email || true)"
+  [[ "${email}" == "${EXPECTED_EMAIL}" ]] || fail "git user.email is '${email}', want ${EXPECTED_EMAIL} (see commit-identity memory)"
+fi
 if [[ "${ALLOW_DIRTY:-}" != "1" ]]; then
   [[ -z "$(git status --porcelain)" ]] || { git status --short >&2; fail "working tree is not clean (ALLOW_DIRTY=1 to override for a mid-work run)"; }
 fi
@@ -40,7 +52,7 @@ go vet ./... || fail "go vet"
 go build ./... || fail "go build"
 
 step "generated files are current"
-generated=(COVERAGE.md coverage_catalog_gen_test.go)
+generated=(COVERAGE.md coverage_catalog_gen_test.go testdata/published_labels.txt)
 before="$(sha256sum "${generated[@]}")"
 go generate ./... || fail "go generate"
 after="$(sha256sum "${generated[@]}")"
@@ -102,6 +114,7 @@ elif [[ ! -d cmd/routecheck ]]; then
   printf 'SKIPPED: cmd/routecheck does not exist yet\n'
 else
   go run ./cmd/routecheck -fwd "${FWD_SRC}" -pins scripts/forward-pins -manifest coverage_manifest.json -allow scripts/routecheck-allow.txt || fail "route check"
+  go run ./cmd/coveragegen -fwd "${FWD_SRC}" -pins scripts/forward-pins -check || fail "api labels differ from Forward's published files at the pins"
 fi
 
 printf '\nrelease-check OK\n'
