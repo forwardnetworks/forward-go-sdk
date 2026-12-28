@@ -3,8 +3,8 @@ package usecases
 import (
 	"context"
 
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // ListL3Networks returns the network's L3 VPNs and intranet nodes as L3 transit networks (CanReceiveTraffic false and true),

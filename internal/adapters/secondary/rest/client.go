@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"io"
 	"net/http"
 	"net/http/cookiejar"
@@ -94,6 +94,8 @@ type Client struct {
 	ConnectivityTests       *ConnectivityTests
 	CustomCommandGroups     *CustomCommandGroups
 	CloudManagedSetups      *CloudManagedSetups
+	MicroSegmentation       *MicroSegmentation
+	SecretStores            *SecretStores
 	SaseSetups              *SaseSetups
 	Decorators              *Decorators
 	Trace                   *Trace
@@ -153,6 +155,7 @@ type Client struct {
 	Dashboards              *Dashboards
 	Scorecards              *Scorecards
 	CollectionSchedules     *CollectionSchedules
+	DNS                     *DNS
 }
 
 // NewClient validates cfg and returns a configured Forward API client.
@@ -279,6 +282,8 @@ func (c *Client) bindServices() {
 	c.ConnectivityTests = (*ConnectivityTests)(&service{client: c})
 	c.CustomCommandGroups = (*CustomCommandGroups)(&service{client: c})
 	c.CloudManagedSetups = (*CloudManagedSetups)(&service{client: c})
+	c.MicroSegmentation = (*MicroSegmentation)(&service{client: c})
+	c.SecretStores = (*SecretStores)(&service{client: c})
 	c.SaseSetups = (*SaseSetups)(&service{client: c})
 	c.Decorators = (*Decorators)(&service{client: c})
 	c.Trace = (*Trace)(&service{client: c})
@@ -338,6 +343,7 @@ func (c *Client) bindServices() {
 	c.Dashboards = (*Dashboards)(&service{client: c})
 	c.Scorecards = (*Scorecards)(&service{client: c})
 	c.CollectionSchedules = (*CollectionSchedules)(&service{client: c})
+	c.DNS = (*DNS)(&service{client: c})
 }
 
 // NewRequest creates an authenticated request relative to the appliance URL.

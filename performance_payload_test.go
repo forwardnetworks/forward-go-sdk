@@ -1,7 +1,7 @@
 package forward
 
 import (
-	"github.com/forwardnetworks/forward-go-sdk/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
 )
 
 import (
@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/forwardnetworks/forward-go-sdk/domain/perfpayload"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain/perfpayload"
 )
 
 // The typed upload sends exactly the bytes perfpayload encodes, as the collector, and a payload Forward would drop part of

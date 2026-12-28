@@ -16,4 +16,8 @@ type OrgHTTPCredential struct {
 	UpdatedByID   string `json:"updatedById,omitempty"`
 	UpdatedAt     string `json:"updatedAt,omitempty"`
 	UpdatedBy     string `json:"updatedBy,omitempty"`
+
+	// PasswordRef says where the password lives when it was given as a store reference (26.12 and later); Forward then returns no
+	// password id.
+	PasswordRef *SecretRef `json:"-"`
 }

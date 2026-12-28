@@ -5,7 +5,8 @@
 #   scripts/release.sh vX.Y.Z "tag message"
 #   scripts/release.sh vX.Y.Z-rc.N "tag message"   # a release candidate (Craig approved, 2026-11-21)
 #
-# Pre-1.0: a breaking change bumps the minor, anything else the patch. A release candidate runs the same gate, from main, and
+# Calendar versions (vYY.M.N, like Forward's own release line): YY is the year and is the module path's /vYY suffix, so a tag whose
+# major differs from the path is refused here, before anything is fetched or tagged. A release candidate runs the same gate, from main, and
 # pushes the same way; Go never selects a pre-release for @latest, so consumers get it only by naming it.
 set -euo pipefail
 
@@ -19,10 +20,14 @@ fi
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 tag="${1:-}"
 message="${2:-}"
-module="github.com/forwardnetworks/forward-go-sdk"
+module="github.com/forwardnetworks/forward-go-sdk/v26"
 remotes=(github)
 
 [[ "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]] || { echo "usage: $0 vX.Y.Z[-rc.N] \"tag message\"" >&2; exit 2; }
+if [[ -f go.mod ]] && [[ "$(sed -n '1s/^module //p' go.mod)" =~ /v([0-9]+)$ ]] && [[ "${tag}" != "v${BASH_REMATCH[1]}."* ]]; then
+  echo "tag ${tag} does not match the module path of go.mod (it ends in /v${BASH_REMATCH[1]}): the tag's major must be ${BASH_REMATCH[1]}" >&2
+  exit 2
+fi
 [[ -n "${message}" ]] || { echo "a tag message is required" >&2; exit 2; }
 [[ "$(git rev-parse --abbrev-ref HEAD)" == "main" ]] || { echo "release from main (on $(git rev-parse --abbrev-ref HEAD))" >&2; exit 1; }
 

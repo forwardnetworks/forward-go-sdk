@@ -2,8 +2,8 @@ package usecases
 
 import (
 	"context"
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // ExplainQuery is Explain for a TracePathQuery: FacetsQuery and then TraceFor for every path it lists, up to ExplainLimit, with the same

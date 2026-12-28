@@ -2,7 +2,7 @@ package rest
 
 import (
 	"encoding/json"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"io"
 	"net/http"
 	"regexp"
@@ -221,6 +221,12 @@ func classifyErrorResponse(apiErr *ports.ErrorResponse) ports.ErrorKind {
 	if method == http.MethodPost && path == "/api/trusted-certificates" &&
 		status == http.StatusConflict && requestHasQueryValue(apiErr.Response, "action", "apply") {
 		return ports.ErrorKindTrustedCertificateApplyInProgress
+	}
+	// DnsTaskService.enqueueDnsTransferTask: BadRequestException "Zone transfer for '<zone>' is already in progress".
+	if method == http.MethodPost && status == http.StatusBadRequest && strings.HasPrefix(path, "/api/integrations/dns/groups/") &&
+		requestHasQueryValue(apiErr.Response, "action", "transfer") &&
+		strings.Contains(detail, "zone transfer") && strings.Contains(detail, "already in progress") {
+		return ports.ErrorKindZoneTransferInProgress
 	}
 	return ports.ErrorKindUnknown
 }

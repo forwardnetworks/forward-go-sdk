@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // L3 transit networks, verified against L3TransitNetworkController at the primary pin 46993a8f8c9 (not mapped at the

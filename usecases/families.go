@@ -2,8 +2,8 @@ package usecases
 
 import (
 	"context"
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"net/http"
 	"net/url"
 )
@@ -157,6 +157,15 @@ type CustomCommandGroups struct {
 // web/.../json/mist/CreateMistSetup.java for the request shape.
 type CloudManagedSetups struct {
 	ports.CloudManagedSetups
+	session Session
+}
+
+// MicroSegmentation manages micro-segmentation setups: sources that collect workloads from a micro-segmentation product, today
+// Illumio (type=ILLUMIO).
+//
+// Preview, 26.12 and later: appserver MicroSegmentationSetupController, read at Forward source f67e2575.
+type MicroSegmentation struct {
+	ports.MicroSegmentation
 	session Session
 }
 
@@ -998,6 +1007,14 @@ type Scorecards struct {
 	session Session
 }
 
+// DNS manages the DNS zone transfer settings: TSIG credentials, DNS groups, their transfer results and the integration switch.
+//
+// Preview: appserver DnsSettingsController, read at Forward source 72043a020107.
+type DNS struct {
+	ports.DNS
+	session Session
+}
+
 // CollectionSchedules reads and writes a network's collection schedules: when
 // Forward starts collections on its own. The published Collection Schedules
 // API (collection-schedules.yaml), served on primary 15398425a69 and stable
@@ -1312,6 +1329,8 @@ type Ports struct {
 	ConnectivityTests       ports.ConnectivityTests
 	CustomCommandGroups     ports.CustomCommandGroups
 	CloudManagedSetups      ports.CloudManagedSetups
+	MicroSegmentation       ports.MicroSegmentation
+	SecretStores            ports.SecretStores
 	SaseSetups              ports.SaseSetups
 	Decorators              ports.Decorators
 	Trace                   ports.Trace
@@ -1371,6 +1390,7 @@ type Ports struct {
 	Dashboards              ports.Dashboards
 	Scorecards              ports.Scorecards
 	CollectionSchedules     ports.CollectionSchedules
+	DNS                     ports.DNS
 	NetworkByID             networkByID
 }
 
@@ -1386,6 +1406,8 @@ type Families struct {
 	ConnectivityTests       *ConnectivityTests
 	CustomCommandGroups     *CustomCommandGroups
 	CloudManagedSetups      *CloudManagedSetups
+	MicroSegmentation       *MicroSegmentation
+	SecretStores            *SecretStores
 	SaseSetups              *SaseSetups
 	Decorators              *Decorators
 	Trace                   *Trace
@@ -1445,6 +1467,7 @@ type Families struct {
 	Dashboards              *Dashboards
 	Scorecards              *Scorecards
 	CollectionSchedules     *CollectionSchedules
+	DNS                     *DNS
 }
 
 // Wire builds every family's use cases over p, and injects each family the others it composes.
@@ -1459,6 +1482,8 @@ func Wire(p Ports) Families {
 	f.ConnectivityTests = &ConnectivityTests{ConnectivityTests: p.ConnectivityTests, session: p.Session}
 	f.CustomCommandGroups = &CustomCommandGroups{CustomCommandGroups: p.CustomCommandGroups, session: p.Session}
 	f.CloudManagedSetups = &CloudManagedSetups{CloudManagedSetups: p.CloudManagedSetups, session: p.Session}
+	f.MicroSegmentation = &MicroSegmentation{MicroSegmentation: p.MicroSegmentation, session: p.Session}
+	f.SecretStores = &SecretStores{SecretStores: p.SecretStores, session: p.Session, capabilities: p.Capabilities}
 	f.SaseSetups = &SaseSetups{SaseSetups: p.SaseSetups, session: p.Session}
 	f.Decorators = &Decorators{Decorators: p.Decorators, session: p.Session}
 	f.Trace = &Trace{port: p.Trace, session: p.Session}
@@ -1518,6 +1543,7 @@ func Wire(p Ports) Families {
 	f.Dashboards = &Dashboards{Dashboards: p.Dashboards, session: p.Session}
 	f.Scorecards = &Scorecards{Scorecards: p.Scorecards, session: p.Session}
 	f.CollectionSchedules = &CollectionSchedules{CollectionSchedules: p.CollectionSchedules, session: p.Session}
+	f.DNS = &DNS{DNS: p.DNS, session: p.Session}
 	f.ClassicDevices.credentials = f.Credentials
 	f.CollectorTasks.snapshots = f.Snapshots
 	f.Snapshots.collectorTasks = f.CollectorTasks

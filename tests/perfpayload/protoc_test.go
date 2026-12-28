@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/forwardnetworks/forward-go-sdk/domain/perfpayload"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain/perfpayload"
 )
 
 // This oracle runs protoc, a process, so it lives outside the domain package it checks: the domain may not import os or

@@ -28,7 +28,11 @@ import (
 	"strings"
 )
 
-const modulePath = "github.com/forwardnetworks/forward-go-sdk"
+// legacyModulePath is the path a v0.8 consumer imports: the tool recognises it and writes imports of modulePath, the path this module has
+// now (calendar versions carry the year in the path, so modulePath changes each January; this constant never does).
+const legacyModulePath = "github.com/forwardnetworks/forward-go-sdk"
+
+const modulePath = "github.com/forwardnetworks/forward-go-sdk/v26"
 
 var (
 	preferPorts  = flag.Bool("prefer-ports", false, "write moved names as ports.X (for a driving adapter)")
@@ -99,7 +103,7 @@ func migrateDir(dir string, report *os.File) (int, error) {
 
 // movedPackages are the module's packages that changed import path at the split (step-zero amendment item 2).
 var movedPackages = map[string]string{
-	modulePath + "/perfpayload": modulePath + "/domain/perfpayload",
+	legacyModulePath + "/perfpayload": modulePath + "/domain/perfpayload",
 }
 
 // rewriteImportPaths moves each import of a package that changed path, keeping the import's own name, so its uses read as before.
@@ -146,7 +150,7 @@ func migrateFile(path string, src []byte) ([]byte, []string, error) {
 	}
 	rootName := ""
 	for _, is := range f.Imports {
-		if p, _ := strconv.Unquote(is.Path.Value); p == modulePath {
+		if p, _ := strconv.Unquote(is.Path.Value); p == legacyModulePath {
 			rootName = "forward"
 			if is.Name != nil {
 				rootName = is.Name.Name
@@ -227,7 +231,7 @@ func fixImports(path string, src []byte, rootStillUsed bool, need map[string]boo
 	for _, is := range f.Imports {
 		p, _ := strconv.Unquote(is.Path.Value)
 		have[p] = true
-		if p == modulePath {
+		if p == legacyModulePath {
 			rootSpec = is
 		}
 	}
@@ -242,7 +246,8 @@ func fixImports(path string, src []byte, rootStillUsed bool, need map[string]boo
 		}
 	}
 	start, end := fset.Position(rootSpec.Pos()).Offset, fset.Position(rootSpec.End()).Offset
-	replacement := string(src[start:end])
+	// The root import stays, on the module's current path.
+	replacement := strings.Replace(string(src[start:end]), strconv.Quote(legacyModulePath), strconv.Quote(modulePath), 1)
 	if !rootStillUsed {
 		replacement = ""
 	}

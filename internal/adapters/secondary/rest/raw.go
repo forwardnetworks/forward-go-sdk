@@ -2,7 +2,7 @@ package rest
 
 import (
 	"context"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // RawService provides a forward-compatible binding for every /api route,

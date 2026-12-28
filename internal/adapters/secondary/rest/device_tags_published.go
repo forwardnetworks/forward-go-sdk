@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The single-tag operations and the tag-to-device changes Forward publishes for 26.11 (device-tags.yaml). Verified against

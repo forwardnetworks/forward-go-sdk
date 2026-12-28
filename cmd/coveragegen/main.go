@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/forwardnetworks/forward-go-sdk/internal/domain/published"
+	"github.com/forwardnetworks/forward-go-sdk/v26/internal/domain/published"
 )
 
 type manifest struct {

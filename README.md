@@ -56,8 +56,10 @@ implement its port and embed the interface. Coming from v0.8.x, see [docs/migrat
 ## Install
 
 ```sh
-go get github.com/forwardnetworks/forward-go-sdk
+go get github.com/forwardnetworks/forward-go-sdk/v26
 ```
+
+Versions are calendar versions, `vYY.M.N`: `v26.12.0` goes with Forward's 26.12 release line, and `N` counts the SDK's own releases in that line. Go requires the module path to end in the major, so the path carries the year (`.../v26`) and changes each January; `import "github.com/forwardnetworks/forward-go-sdk/v26"`. Routes are checked against Forward's source at the pinned builds, not against a running Forward.
 
 ## Typed API usage
 
@@ -69,7 +71,7 @@ import (
 	"fmt"
 	"log"
 
-	forward "github.com/forwardnetworks/forward-go-sdk"
+	forward "github.com/forwardnetworks/forward-go-sdk/v26"
 )
 
 func main() {
@@ -300,7 +302,7 @@ routes learned from it, so model a peer loss with a withdrawal.
 
 ## Testing code that uses the client
 
-`forwardtest` is a fake Forward appserver for your own tests (`import "github.com/forwardnetworks/forward-go-sdk/forwardtest"`). It answers
+`forwardtest` is a fake Forward appserver for your own tests (`import "github.com/forwardnetworks/forward-go-sdk/v26/forwardtest"`). It answers
 an unmapped route with Forward's own "No endpoint" 404, and its canned errors (`RateLimited`, `FeatureGated`, `MissingPermission`,
 `Unauthorized`, `ActionNotSupported`, `SnapshotNotProcessed`) carry the bodies the appserver writes, so they classify as the same
 `domain.ErrorKind` as the real thing. It also scripts Predict BGP staging and diffs, NQE paging, check diffs that are still

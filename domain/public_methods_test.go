@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/forwardnetworks/forward-go-sdk/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
 )
 
 // An access table is keyed by the qualified "Scope.Name" form, so the same operation name in the network and the org scope must

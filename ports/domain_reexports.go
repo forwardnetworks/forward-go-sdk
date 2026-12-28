@@ -3,7 +3,7 @@ package ports
 import (
 	"context"
 	"encoding/json"
-	"github.com/forwardnetworks/forward-go-sdk/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
 	"time"
 )
 
@@ -27,6 +27,19 @@ const CapabilityBGPPrefix = domain.CapabilityBGPPrefix
 const CapabilityCollectorProgress = domain.CapabilityCollectorProgress
 const CapabilityConfigNodes = domain.CapabilityConfigNodes
 const CapabilityL3TransitNetworks = domain.CapabilityL3TransitNetworks
+const CapabilityMicroSegmentationSetups = domain.CapabilityMicroSegmentationSetups
+const CapabilitySecretStores = domain.CapabilitySecretStores
+const SecretStoreTypeHashiCorp = domain.SecretStoreTypeHashiCorp
+const (
+	VaultAuthAppRole                    = domain.VaultAuthAppRole
+	VaultAuthCertificate                = domain.VaultAuthCertificate
+	VaultAuthToken                      = domain.VaultAuthToken
+	SecretStoreTestInProgress           = domain.SecretStoreTestInProgress
+	SecretStoreTestSucceeded            = domain.SecretStoreTestSucceeded
+	SecretStoreTestFailed               = domain.SecretStoreTestFailed
+	SecretStoreTestCollectorOffline     = domain.SecretStoreTestCollectorOffline
+	SecretStoreTestCollectorUnsupported = domain.SecretStoreTestCollectorUnsupported
+)
 const CapabilityPersistentSnapshotChecks = domain.CapabilityPersistentSnapshotChecks
 const CapabilityPredict = domain.CapabilityPredict
 const CapabilitySnapshotMultipartMerge = domain.CapabilitySnapshotMultipartMerge

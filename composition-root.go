@@ -13,16 +13,16 @@
 package forward
 
 import (
-	"github.com/forwardnetworks/forward-go-sdk/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
 )
 
 import (
 	"context"
 	"crypto/x509"
-	"github.com/forwardnetworks/forward-go-sdk/internal/adapters/secondary/accessfile"
-	"github.com/forwardnetworks/forward-go-sdk/internal/adapters/secondary/rest"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
-	"github.com/forwardnetworks/forward-go-sdk/usecases"
+	"github.com/forwardnetworks/forward-go-sdk/v26/internal/adapters/secondary/accessfile"
+	"github.com/forwardnetworks/forward-go-sdk/v26/internal/adapters/secondary/rest"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/usecases"
 	"io"
 	"net/http"
 )
@@ -44,6 +44,8 @@ type Client struct {
 	ConnectivityTests       *usecases.ConnectivityTests
 	CustomCommandGroups     *usecases.CustomCommandGroups
 	CloudManagedSetups      *usecases.CloudManagedSetups
+	MicroSegmentation       *usecases.MicroSegmentation
+	SecretStores            *usecases.SecretStores
 	SaseSetups              *usecases.SaseSetups
 	Decorators              *usecases.Decorators
 	Trace                   *usecases.Trace
@@ -103,6 +105,7 @@ type Client struct {
 	Dashboards              *usecases.Dashboards
 	Scorecards              *usecases.Scorecards
 	CollectionSchedules     *usecases.CollectionSchedules
+	DNS                     *usecases.DNS
 }
 
 // Config contains the settings used to create a Client.
@@ -267,6 +270,8 @@ func wire(rc *rest.Client) *Client {
 		ConnectivityTests:       rc.ConnectivityTests,
 		CustomCommandGroups:     rc.CustomCommandGroups,
 		CloudManagedSetups:      rc.CloudManagedSetups,
+		MicroSegmentation:       rc.MicroSegmentation,
+		SecretStores:            rc.SecretStores,
 		SaseSetups:              rc.SaseSetups,
 		Decorators:              rc.Decorators,
 		Trace:                   rc.Trace,
@@ -326,6 +331,7 @@ func wire(rc *rest.Client) *Client {
 		Dashboards:              rc.Dashboards,
 		Scorecards:              rc.Scorecards,
 		CollectionSchedules:     rc.CollectionSchedules,
+		DNS:                     rc.DNS,
 		NetworkByID:             rc.Networks,
 	})
 	return &Client{
@@ -339,6 +345,8 @@ func wire(rc *rest.Client) *Client {
 		ConnectivityTests:       f.ConnectivityTests,
 		CustomCommandGroups:     f.CustomCommandGroups,
 		CloudManagedSetups:      f.CloudManagedSetups,
+		MicroSegmentation:       f.MicroSegmentation,
+		SecretStores:            f.SecretStores,
 		SaseSetups:              f.SaseSetups,
 		Decorators:              f.Decorators,
 		Trace:                   f.Trace,
@@ -398,6 +406,7 @@ func wire(rc *rest.Client) *Client {
 		Dashboards:              f.Dashboards,
 		Scorecards:              f.Scorecards,
 		CollectionSchedules:     f.CollectionSchedules,
+		DNS:                     f.DNS,
 	}
 }
 
@@ -553,6 +562,8 @@ var (
 	_ ports.ConnectivityTests       = (*rest.ConnectivityTests)(nil)
 	_ ports.CustomCommandGroups     = (*rest.CustomCommandGroups)(nil)
 	_ ports.CloudManagedSetups      = (*rest.CloudManagedSetups)(nil)
+	_ ports.MicroSegmentation       = (*rest.MicroSegmentation)(nil)
+	_ ports.SecretStores            = (*rest.SecretStores)(nil)
 	_ ports.SaseSetups              = (*rest.SaseSetups)(nil)
 	_ ports.Decorators              = (*rest.Decorators)(nil)
 	_ ports.Trace                   = (*rest.Trace)(nil)
@@ -612,4 +623,5 @@ var (
 	_ ports.Dashboards              = (*rest.Dashboards)(nil)
 	_ ports.Scorecards              = (*rest.Scorecards)(nil)
 	_ ports.CollectionSchedules     = (*rest.CollectionSchedules)(nil)
+	_ ports.DNS                     = (*rest.DNS)(nil)
 )

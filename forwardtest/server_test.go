@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	forward "github.com/forwardnetworks/forward-go-sdk"
-	"github.com/forwardnetworks/forward-go-sdk/forwardtest"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	forward "github.com/forwardnetworks/forward-go-sdk/v26"
+	"github.com/forwardnetworks/forward-go-sdk/v26/forwardtest"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The point of the fake: each canned error must classify as the same forward error the real appserver's reply does, and a route nobody

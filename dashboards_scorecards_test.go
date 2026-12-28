@@ -1,7 +1,7 @@
 package forward
 
 import (
-	"github.com/forwardnetworks/forward-go-sdk/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
 )
 
 import (
@@ -173,5 +173,32 @@ func TestChecksReports(t *testing.T) {
 		if err := f(); err == nil {
 			t.Errorf("%s must be refused", name)
 		}
+	}
+}
+
+// A dashboard read without an id must be refused before any request. The path helper used to answer the collection route for an empty id,
+// so Get("") read the whole list and DisplaySettings("") dropped its /display-settings tail; only an id of spaces was refused.
+func TestDashboardsRefuseAnEmptyDashboardID(t *testing.T) {
+	t.Parallel()
+
+	var uris []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		uris = append(uris, r.URL.RequestURI())
+		_, _ = io.WriteString(w, `[]`)
+	}))
+	defer server.Close()
+	dashboards := newTestClient(t, server.URL).Dashboards
+	ctx := context.Background()
+
+	for _, id := range []string{"", "  "} {
+		if _, _, err := dashboards.Get(ctx, "N1", id); err == nil {
+			t.Errorf("Get(%q) must be refused", id)
+		}
+		if _, _, err := dashboards.DisplaySettings(ctx, "N1", id); err == nil {
+			t.Errorf("DisplaySettings(%q) must be refused", id)
+		}
+	}
+	if len(uris) != 0 {
+		t.Fatalf("a refused read must send nothing, sent %v", uris)
 	}
 }

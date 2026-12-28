@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // PathsBulkSeq runs the bulk path search of PathsBulk on Forward's streaming route and gives each result to fn as it arrives.

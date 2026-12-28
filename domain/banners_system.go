@@ -3,6 +3,7 @@ package domain
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"sort"
 	"time"
 )
@@ -16,37 +17,87 @@ type SystemAnnouncement struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
-// MaintenanceWindow is a SaaS deployment's scheduled upgrade window (Forward's
-// MaintenanceWindow record; both ends are epoch milliseconds on the wire).
+// MaintenanceWindow is a SaaS deployment's scheduled upgrade window (Forward's MaintenanceWindow record).
+// The record's field names and time format differ by build: 1.0.0-261118 and 26.11.2-01 send {"start","end"} as epoch
+// milliseconds (@JsonFormat NUMBER); 26.12 and master send {"startsAt","endsAt"} as plain Instants, which Forward's
+// mapper writes as ISO 8601 text (Jackson 3 does not write dates as timestamps unless asked), and it reads both text and
+// numbers. UnmarshalJSON takes either pair, each time as epoch milliseconds or as RFC 3339 text.
 type MaintenanceWindow struct {
 	Start time.Time
 	End   time.Time
 }
 
-// UnmarshalJSON reads {"start": <epoch ms>, "end": <epoch ms>}.
-// A JSON null leaves the window untouched, and an end that is absent stays the zero time.
+// UnmarshalJSON reads the window from either build's names: start/end or startsAt/endsAt, each an epoch-millisecond
+// number or an RFC 3339 string. A JSON null leaves the window untouched, and an end that is absent stays the zero time.
+// A time in neither form is an error rather than a silent zero.
 func (w *MaintenanceWindow) UnmarshalJSON(data []byte) error {
 	if bytes.Equal(bytes.TrimSpace(data), []byte("null")) {
 		return nil
 	}
 	var wire struct {
-		Start *float64 `json:"start"`
-		End   *float64 `json:"end"`
+		Start    json.RawMessage `json:"start"`
+		End      json.RawMessage `json:"end"`
+		StartsAt json.RawMessage `json:"startsAt"`
+		EndsAt   json.RawMessage `json:"endsAt"`
 	}
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return err
 	}
-	millis := func(v *float64) time.Time {
-		if v == nil {
-			return time.Time{}
+	// pick takes the start/end name when it holds a value, else the startsAt/endsAt name (instants true).
+	pick := func(a, b json.RawMessage) (json.RawMessage, bool) {
+		if len(bytes.TrimSpace(a)) > 0 && !bytes.Equal(bytes.TrimSpace(a), []byte("null")) {
+			return a, false
 		}
-		return time.UnixMilli(int64(*v)).UTC()
+		return b, true
 	}
-	w.Start, w.End = millis(wire.Start), millis(wire.End)
+	startRaw, startInstant := pick(wire.Start, wire.StartsAt)
+	start, err := windowTime(startRaw, startInstant)
+	if err != nil {
+		return fmt.Errorf("maintenance window start: %w", err)
+	}
+	endRaw, endInstant := pick(wire.End, wire.EndsAt)
+	end, err := windowTime(endRaw, endInstant)
+	if err != nil {
+		return fmt.Errorf("maintenance window end: %w", err)
+	}
+	w.Start, w.End = start, end
 	return nil
 }
 
-// MarshalJSON writes the same epoch-millisecond shape UnmarshalJSON reads.
+// windowTime reads one time of a maintenance window: absent or null is the zero time, a number is epoch milliseconds,
+// a string is RFC 3339. A number under minMillis (about March 1973 in milliseconds) from the startsAt/endsAt names (instants=true)
+// is refused: Forward's mapper writes numeric Instants as milliseconds, but a number written as seconds with a fraction would read as
+// January 1970 and look like a real window, so it is an error instead.
+func windowTime(raw json.RawMessage, instants bool) (time.Time, error) {
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 || bytes.Equal(raw, []byte("null")) {
+		return time.Time{}, nil
+	}
+	if raw[0] == '"' {
+		var text string
+		if err := json.Unmarshal(raw, &text); err != nil {
+			return time.Time{}, err
+		}
+		t, err := time.Parse(time.RFC3339Nano, text)
+		if err != nil {
+			return time.Time{}, err
+		}
+		return t.UTC(), nil
+	}
+	var millis float64
+	if err := json.Unmarshal(raw, &millis); err != nil {
+		return time.Time{}, err
+	}
+	if instants && millis < minMillis {
+		return time.Time{}, fmt.Errorf("%v is too small to be epoch milliseconds (seconds?)", millis)
+	}
+	return time.UnixMilli(int64(millis)).UTC(), nil
+}
+
+// minMillis is 1e11 milliseconds, March 1973: no maintenance window is that old, and epoch seconds of any date since 1973 are below it.
+const minMillis = 1e11
+
+// MarshalJSON writes the {"start","end"} epoch-millisecond shape of 1.0.0-261118 and 26.11.2-01, which UnmarshalJSON reads back.
 func (w MaintenanceWindow) MarshalJSON() ([]byte, error) {
 	return json.Marshal(struct {
 		Start int64 `json:"start"`

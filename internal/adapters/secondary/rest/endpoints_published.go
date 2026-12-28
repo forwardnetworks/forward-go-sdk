@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The single-endpoint read, the typed create and the bulk writes of network endpoints Forward publishes for 26.11

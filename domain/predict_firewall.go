@@ -93,7 +93,9 @@ const (
 // change set edit the LOCAL scope's PRIMARY rulebase (FirewallScopeLocal, FirewallRulebasePrimary; SecurityRulebase.Editable): add,
 // remove, edit and discard on any other rulebase answer 400.
 type SecurityRuleDefinition struct {
-	Name                 string               `json:"name"`
+	Name string `json:"name"`
+	// ID is the rule's id on the 26.11.2-01 build only, which sends it inside the definition. Forward's 1.0.0-261118 and 26.12 builds
+	// carry the id on the enclosing ScopedSecurityRule instead, so a rule read from them leaves this empty: read it with RuleID.
 	ID                   string               `json:"id,omitempty"`
 	Description          string               `json:"description"`
 	Enabled              bool                 `json:"enabled"`
@@ -127,9 +129,14 @@ type SecurityRulebase struct {
 }
 
 // ScopedSecurityRule is a rule with its place in a rulebase.
+//
+// Where the rule's id sits depends on the Forward build. Forward's ScopedSecurityRule record carries `id` beside scopeId, rulebaseId and
+// rank on 1.0.0-261118 (primary) and on 26.12 (ID); the 26.11.2-01 build has no such field and sends the id inside the definition
+// (Definition.ID). RuleID returns whichever the build sent, so a caller need not know the build.
 type ScopedSecurityRule struct {
 	ScopeID    string                 `json:"scopeId"`
 	RulebaseID string                 `json:"rulebaseId"`
+	ID         string                 `json:"id,omitempty"`
 	Rank       int                    `json:"rank"`
 	Definition SecurityRuleDefinition `json:"definition"`
 	// Lifecycle data (Forward's LifecycleData, flattened into the rule when the device recorded it): when the rule was created, last
@@ -138,6 +145,14 @@ type ScopedSecurityRule struct {
 	LastModified string `json:"lastModified,omitempty"`
 	LastUsed     string `json:"lastUsed,omitempty"`
 	HitCount     *int   `json:"hitCount,omitempty"`
+}
+
+// RuleID is the rule's id within its rulebase: the top-level id where the build sends one, else the id inside the definition.
+func (r ScopedSecurityRule) RuleID() string {
+	if r.ID != "" {
+		return r.ID
+	}
+	return r.Definition.ID
 }
 
 // SecurityRuleDiffEntry is one row of the device's rulebase diff: a = collected, b = staged.

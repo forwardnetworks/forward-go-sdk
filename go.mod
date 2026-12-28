@@ -1,4 +1,4 @@
-module github.com/forwardnetworks/forward-go-sdk
+module github.com/forwardnetworks/forward-go-sdk/v26
 
 go 1.24.0
 

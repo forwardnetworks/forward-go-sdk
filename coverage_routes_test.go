@@ -1,7 +1,8 @@
 package forward
 
 import (
-	"github.com/forwardnetworks/forward-go-sdk/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/usecases"
 )
 
 import (
@@ -18,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/forwardnetworks/forward-go-sdk/domain/perfpayload"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain/perfpayload"
 )
 
 // TestCoverageManifestRoutesMatchTheWire calls every manifest symbol against
@@ -38,7 +39,7 @@ import (
 // is declared", which a wrong manifest route cannot survive once the method
 // is exercised. minExercised stops that escape hatch from silently widening.
 func TestCoverageManifestRoutesMatchTheWire(t *testing.T) {
-	const minExercised = 824
+	const minExercised = 889
 
 	symbols := make([]string, 0, len(sdkCoverageCatalog))
 	for symbol := range sdkCoverageCatalog {
@@ -84,11 +85,30 @@ type wireRequest struct{ method, path string }
 // the one value its consumer sends. Keyed by symbol, then argument index
 // (index 0 is the context).
 var wireArgOverrides = map[string]map[int]any{
+	"DNS.CreateTSIGCredential": {1: domain.NewTSIGCredential{Name: "v1", Algorithm: domain.TSIGHmacSHA256, KeyName: "v1", Key: "dGVzdA=="}},
+	"DNS.UpdateTSIGCredential": {2: domain.TSIGCredentialPatch{Name: domain.Ptr("v1")}},
+	"DNS.CreateGroup":          {1: domain.NewDNSGroup{Name: "v1", Zones: []string{"example.com"}, CollectorID: "7", Servers: []domain.DNSServer{{IP: "192.0.2.1"}}}},
+	"DNS.UpdateGroup":          {2: domain.DNSGroupPatch{Enabled: domain.Ptr(true)}},
+	// The map directory is a path ("/a/b"), and a patch that changes nothing is refused before any request.
+	"NetworkMaps.CreateDirectory":        {2: "/v1"},
+	"NetworkMaps.EditDirectory":          {2: "/v1", 3: domain.NetworkMapDirectoryPatch{Path: "/v2"}},
+	"NetworkMaps.DeleteDirectory":        {2: "/v1"},
+	"NetworkMaps.Create":                 {2: "", 3: domain.NewNetworkMap{Name: "v1"}},
+	"NetworkMaps.Update":                 {3: domain.NetworkMapPatch{Pinned: domain.Ptr(true)}},
+	"NetworkMaps.EditDevices":            {4: domain.NetworkMapDevicePatch{DevicesToRemove: []string{"v1"}}},
+	"NetworkMaps.EditInterfaceSettings":  {4: domain.NetworkMapInterfaceSettingsPatch{SettingsToRemove: []string{"v1 v1"}}},
+	"NetworkMaps.EditHiddenLinks":        {4: domain.NetworkMapHiddenLinksPatch{HiddenLinksToRemove: []domain.NetworkMapLink{{Port1: "a x", Port2: "b y"}}}},
+	"NetworkMaps.AddLinkAppearanceRule":  {3: domain.LinkAppearanceRuleDef{Selector: domain.LinkAppearanceSelector{Type: domain.LinkSelectorBGP, PeeringType: domain.BGPPeeringInternal}, StrokeStyle: domain.StrokeDashed}},
+	"NetworkMaps.EditLinkAppearanceRule": {4: domain.LinkAppearanceRulePatch{Position: domain.Ptr(0)}},
 	// The request as it was when testdata/wire_golden.txt was recorded. A field added since would change a frozen symbol's
 	// body; TestCreateWorkspaceControllerManagedSetups asserts ControllerManagedSetups on the wire instead.
 	"Networks.CreateWorkspace":                              {2: domain.WorkspaceNetworkRequest{Name: "v1", Note: "v1", Devices: []string{"v1"}, CloudAccounts: []string{"v1"}, VCenters: []string{"v1"}, Omissions: []string{"v1"}, RetentionDays: domain.Ptr(int32(1))}},
 	"EdgeAssets.AddInferredHosts":                           {3: []int64{101, 102}},
 	"CloudManagedSetups.CreateMeraki":                       {2: domain.NewMerakiSetup{Name: "m1", APIKeyID: "k1", CredentialID: "c1", TestResult: &domain.MerakiTestResult{SavedAt: "2026-01-01T00:00:00Z"}}},
+	"MicroSegmentation.CreateIllumio":                       {2: domain.NewIllumioSetup{Name: "i1", PceURL: "https://pce", IllumioOrgID: "1", APIKeyID: "k1"}},
+	"MicroSegmentation.UpdateIllumio":                       {3: domain.IllumioSetupPatch{Collect: domain.Ptr(false)}},
+	"MicroSegmentation.TestIllumio":                         {2: domain.IllumioConnectivityTest{ID: "t1", PceURL: "https://pce", IllumioOrgID: "1", APIKeyID: "k1"}},
+	"MicroSegmentation.TestIllumioSetup":                    {3: &domain.IllumioSetupPatch{Collect: domain.Ptr(false)}},
 	"CloudManagedSetups.PatchMeraki":                        {3: domain.MerakiSetupPatch{Collect: domain.Ptr(false)}},
 	"Performance.PatchSettings":                             {2: domain.PerformanceSettingsPatch{Enabled: domain.Ptr(true)}},
 	"Performance.RawSNMPData":                               {2: domain.RawSNMPRequest{Device: "d1", CredentialID: "c1", IncludeDevicePerfData: true}},
@@ -158,6 +178,12 @@ var wireArgOverrides = map[string]map[int]any{
 	"Integrations.DeleteVulnerabilityScanner":               {1: "tvm"},
 	"Integrations.CollectVulnerabilityScanner":              {1: "tvm"},
 	"Integrations.TestVulnerabilityScanner":                 {1: domain.VulnerabilityScannerTest{Name: "tvm", CredentialID: "h1", CollectorID: "c1"}},
+	"SecretStores.Create":                                   {1: domain.NewSecretStore{Name: "v1", Enabled: true, URL: "https://v1", AllowedForAllNetworks: true, Auth: domain.TokenAuth("v1")}},
+	"SecretStores.Update":                                   {2: domain.SecretStorePatch{Enabled: domain.Ptr(true)}},
+	"SecretStores.Test":                                     {1: domain.SecretStoreConnectivityTest{URL: "https://v1", Auth: domain.TokenAuth("v1")}},
+	"SecretStores.TestSaved":                                {2: (*domain.SecretStorePatch)(nil)},
+	"SecretStores.ReplaceAuth":                              {2: domain.TokenAuth("v1")},
+	"SecretStores.Ensure":                                   {1: usecases.SecretStoreSpec{Name: "v1", URL: "https://v1", AllowedForAllNetworks: true, Auth: domain.TokenAuth("v1")}},
 	"Credentials.CreateOrgHTTP":                             {1: domain.HTTPCredentialRequest{Name: "tvm", Username: "AK", Password: "SK"}},
 	"Credentials.GetOrgHTTP":                                {1: "H-0"},
 	"Credentials.UpdateOrgHTTP":                             {1: "H-0"},
@@ -365,7 +391,10 @@ func synthesize(t reflect.Type, depth int) reflect.Value {
 		value.SetMapIndex(synthesize(t.Key(), depth+1), synthesize(t.Elem(), depth+1))
 	case reflect.Struct:
 		for i := 0; i < t.NumField(); i++ {
-			if t.Field(i).IsExported() {
+			// The store-reference fields (a password or SSH key given as a reference, an SSH certificate) are the other way to say
+			// what the string fields already say, and the SDK refuses a request that says both; leave them zero so the body is
+			// the valid one. Only these: other json:"-" fields carry values that the request needs.
+			if field := t.Field(i); field.IsExported() && !isAlternativeSecretField(field) {
 				value.Field(i).Set(synthesize(t.Field(i).Type, depth+1))
 			}
 		}
@@ -410,4 +439,17 @@ func routeMatches(route, path string) bool {
 		}
 	}
 	return true
+}
+
+// isAlternativeSecretField reports whether a field is one of the json:"-" credential fields that hold a secret store reference or the
+// SSH key and certificate, which MarshalJSON moves into the body in place of the password.
+func isAlternativeSecretField(field reflect.StructField) bool {
+	if field.Tag.Get("json") != "-" {
+		return false
+	}
+	switch field.Type {
+	case reflect.TypeOf((*domain.SecretRef)(nil)):
+		return true
+	}
+	return strings.HasPrefix(field.Name, "SSH")
 }

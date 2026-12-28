@@ -14,13 +14,13 @@ func TestRootImportGoesWhenNothingStaysAndAGroupIsMadeForASingleImport(t *testin
 		t.Fatalf("migrateFile: %v %v", err, problems)
 	}
 	got := string(out)
-	for _, want := range []string{"var s domain.Snapshot", "var e *ports.ErrorResponse", `"github.com/forwardnetworks/forward-go-sdk/domain"`,
-		`"github.com/forwardnetworks/forward-go-sdk/ports"`, "import (\n"} {
+	for _, want := range []string{"var s domain.Snapshot", "var e *ports.ErrorResponse", `"github.com/forwardnetworks/forward-go-sdk/v26/domain"`,
+		`"github.com/forwardnetworks/forward-go-sdk/v26/ports"`, "import (\n"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, `"github.com/forwardnetworks/forward-go-sdk"`+"\n") {
+	if strings.Contains(got, `"github.com/forwardnetworks/forward-go-sdk"`+"\n") || strings.Contains(got, `"github.com/forwardnetworks/forward-go-sdk/v26"`+"\n") {
 		t.Errorf("the root import stayed although nothing uses it:\n%s", got)
 	}
 }
@@ -33,7 +33,7 @@ func TestRootNamesStayAndARenamedImportIsFollowed(t *testing.T) {
 		t.Fatalf("migrateFile: %v %v", err, problems)
 	}
 	got := string(out)
-	for _, want := range []string{"sdk.NewClient(sdk.Config{})", "*sdk.Client", "*usecases.Networks", `sdk "github.com/forwardnetworks/forward-go-sdk"`} {
+	for _, want := range []string{"sdk.NewClient(sdk.Config{})", "*sdk.Client", "*usecases.Networks", `sdk "github.com/forwardnetworks/forward-go-sdk/v26"`} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}
@@ -75,7 +75,7 @@ func TestAMovedPackagesImportPathFollowsIt(t *testing.T) {
 	if err != nil || len(problems) != 0 {
 		t.Fatalf("migrateFile: %v %v", err, problems)
 	}
-	if !strings.Contains(string(out), `"github.com/forwardnetworks/forward-go-sdk/domain/perfpayload"`) || !strings.Contains(string(out), "perfpayload.Payload") {
+	if !strings.Contains(string(out), `"github.com/forwardnetworks/forward-go-sdk/v26/domain/perfpayload"`) || !strings.Contains(string(out), "perfpayload.Payload") {
 		t.Errorf("the import did not follow the package:\n%s", out)
 	}
 }
@@ -89,7 +89,7 @@ func TestAConsumersOwnDomainPackageIsNotTakenOver(t *testing.T) {
 		t.Fatalf("migrateFile: %v %v", err, problems)
 	}
 	got := string(out)
-	for _, want := range []string{"var _ domain.Thing", "var _ fwddomain.Snapshot", `fwddomain "github.com/forwardnetworks/forward-go-sdk/domain"`, `"example.com/app/domain"`} {
+	for _, want := range []string{"var _ domain.Thing", "var _ fwddomain.Snapshot", `fwddomain "github.com/forwardnetworks/forward-go-sdk/v26/domain"`, `"example.com/app/domain"`} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}

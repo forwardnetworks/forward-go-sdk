@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The bulk writes and the connectivity tests of controller-managed setups Forward publishes for 26.11

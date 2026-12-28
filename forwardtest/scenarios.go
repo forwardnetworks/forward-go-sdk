@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // NQE answers POST /api/nqe with rows, paged the way Forward pages: queryOptions.offset and queryOptions.limit select the slice and

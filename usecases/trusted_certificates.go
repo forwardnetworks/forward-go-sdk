@@ -2,8 +2,8 @@ package usecases
 
 import (
 	"context"
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // ApplyOperations calls Apply and wraps each returned collector task ID in a

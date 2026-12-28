@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The bulk credential creates Forward publishes for 26.11 (credentials.yaml), both as PATCH. Verified against Forward's
@@ -46,7 +46,7 @@ func (s *Credentials) CreateCLIMany(ctx context.Context, networkID string, crede
 		return nil, nil, err
 	}
 	return createMany[ports.CLICredentialRequest, ports.StoredCLICredential](ctx, s.client, networkID, "cli-credentials", credentials,
-		func(c ports.CLICredentialRequest) error { return validateCredential(c.Type, c.Name, c.Password) }, "Credentials.CreateCLIMany")
+		func(c ports.CLICredentialRequest) error { return validateCredentialRequest(c.Name, c) }, "Credentials.CreateCLIMany")
 }
 
 // CreateHTTPMany creates HTTP credentials in one request. Published createHttpCredentials: PATCH
@@ -56,5 +56,5 @@ func (s *Credentials) CreateHTTPMany(ctx context.Context, networkID string, cred
 		return nil, nil, err
 	}
 	return createMany[ports.HTTPCredentialRequest, ports.StoredHTTPCredential](ctx, s.client, networkID, "http-credentials", credentials,
-		func(c ports.HTTPCredentialRequest) error { return validateCredential(c.Type, c.Name, c.Password) }, "Credentials.CreateHTTPMany")
+		func(c ports.HTTPCredentialRequest) error { return validateCredentialRequest(c.Name, c) }, "Credentials.CreateHTTPMany")
 }

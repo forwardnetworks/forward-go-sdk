@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"log"
 
-	forward "github.com/forwardnetworks/forward-go-sdk"
+	forward "github.com/forwardnetworks/forward-go-sdk/v26"
 )
 
 func ExampleClient() {

@@ -17,6 +17,20 @@ ControllerManagedSetups.TestManagedDevice
 ControllerManagedSetups.TestSetup
 Credentials.CreateCLIMany
 Credentials.CreateHTTPMany
+DNS.Configuration
+DNS.CreateGroup
+DNS.CreateTSIGCredential
+DNS.DeleteGroup
+DNS.DeleteTSIGCredential
+DNS.Disable
+DNS.Enable
+DNS.GetGroup
+DNS.ListGroups
+DNS.ListGroupsWithResults
+DNS.ListTSIGCredentials
+DNS.TransferZone
+DNS.UpdateGroup
+DNS.UpdateTSIGCredential
 DeviceTags.AddTagTo
 DeviceTags.Create
 DeviceTags.GetTag
@@ -33,7 +47,46 @@ Locations.CreateAll
 Locations.GetCluster
 Locations.PatchMany
 Locations.ReplaceClusters
+MicroSegmentation.CancelIllumioDiscovery
+MicroSegmentation.CreateIllumio
+MicroSegmentation.Delete
+MicroSegmentation.DiscoverIllumio
+MicroSegmentation.DiscoveredWorkloads
+MicroSegmentation.DiscoveryStatus
+MicroSegmentation.Get
+MicroSegmentation.List
+MicroSegmentation.TestIllumio
+MicroSegmentation.TestIllumioSetup
+MicroSegmentation.UpdateIllumio
+NetworkMaps.AddLinkAppearanceRule
+NetworkMaps.Create
+NetworkMaps.CreateDirectory
+NetworkMaps.Delete
+NetworkMaps.DeleteDirectory
+NetworkMaps.DeleteLinkAppearanceRule
+NetworkMaps.EditDevices
+NetworkMaps.EditDirectory
+NetworkMaps.EditHiddenLinks
+NetworkMaps.EditInterfaceSettings
+NetworkMaps.EditLinkAppearanceRule
+NetworkMaps.LinkAppearanceRule
+NetworkMaps.LinkAppearanceRules
+NetworkMaps.Update
 Networks.PathsBulkSeq
+SecretStores.Create
+SecretStores.Delete
+SecretStores.Enabled -> SecretStores.List
+SecretStores.Ensure -> SecretStores.Create SecretStores.List SecretStores.Update
+SecretStores.Get
+SecretStores.List
+SecretStores.NetworkStores
+SecretStores.ReplaceAuth -> SecretStores.Update
+SecretStores.RequireEnabled -> SecretStores.Enabled
+SecretStores.SetEnabled
+SecretStores.Test
+SecretStores.TestFetch
+SecretStores.TestSaved
+SecretStores.Update
 SyntheticNodes.AddConnection
 SyntheticNodes.AddL2Connection
 SyntheticNodes.AddL3TransitConnection

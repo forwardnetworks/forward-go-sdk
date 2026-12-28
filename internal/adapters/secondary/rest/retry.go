@@ -7,7 +7,7 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"errors"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"io"
 	"math"
 	"math/rand/v2"

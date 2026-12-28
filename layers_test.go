@@ -16,7 +16,7 @@ import (
 // passes every behavioural test: a domain file that reaches for net/http, an adapter that imports another adapter, a driving
 // adapter that talks to a use case. It reads files, not the type checker, so it also sees an import a build tag would hide.
 
-const layersModule = "github.com/forwardnetworks/forward-go-sdk"
+const layersModule = "github.com/forwardnetworks/forward-go-sdk/v26"
 
 type layerRule struct {
 	dir     string   // the package directory, relative to the module root; "." is the root

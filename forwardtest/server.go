@@ -28,7 +28,7 @@ import (
 	"sync"
 	"testing"
 
-	forward "github.com/forwardnetworks/forward-go-sdk"
+	forward "github.com/forwardnetworks/forward-go-sdk/v26"
 )
 
 // Request is one request the fake received.

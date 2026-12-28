@@ -3,8 +3,8 @@ package usecases
 import (
 	"context"
 	"fmt"
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"net/http"
 )
 

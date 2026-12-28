@@ -3,14 +3,14 @@ package rest
 import (
 	"context"
 	"errors"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"net/http"
 	"net/url"
 	"strings"
 )
 
-// NetworkMapsService reads a network's saved network maps: the named sets of devices, with positions and display settings, that the
-// Network Maps page draws. READ-ONLY: this service does not create, change or delete a map or a directory. Preview: appserver
+// NetworkMapsService reads and writes a network's saved network maps: the named sets of devices, with positions and display settings, that
+// the Network Maps page draws. The writes (network_maps_write.go) need EDIT_NETWORK_MAPS. Preview: appserver
 // NetworkMapController, not the published OpenAPI. Every read needs the network permission VIEW_NETWORK_MAPS; a caller without it gets
 // the typed 403 (ErrPermissionDenied), and the directory listing is also switched by the organization property
 // NETWORK_MAP_DIRECTORIES (default on; off answers 403 with ErrFeatureGated, checked before the permission). A licence that lacks the operation answers ErrUnlicensedOperation instead of ErrPermissionDenied.

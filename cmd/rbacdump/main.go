@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"os"
 
-	forward "github.com/forwardnetworks/forward-go-sdk"
+	forward "github.com/forwardnetworks/forward-go-sdk/v26"
 )
 
 func main() {

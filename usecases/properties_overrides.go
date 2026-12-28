@@ -2,8 +2,8 @@ package usecases
 
 import (
 	"context"
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // EffectiveOrganizationValue reads an org's effective value of one property and which level it comes from, so a caller cannot

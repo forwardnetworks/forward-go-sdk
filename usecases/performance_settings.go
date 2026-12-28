@@ -2,8 +2,8 @@ package usecases
 
 import (
 	"context"
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // Readiness reads the network's performance settings, SNMP credentials and classic devices and reports what Forward's SNMP

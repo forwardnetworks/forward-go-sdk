@@ -1,7 +1,7 @@
 package forward
 
 import (
-	"github.com/forwardnetworks/forward-go-sdk/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
 )
 
 import (
@@ -120,5 +120,36 @@ func TestCriticalStatesRoundTripAndKeepUnknownStates(t *testing.T) {
 	window := domain.MaintenanceWindow{Start: time.UnixMilli(5).UTC()}
 	if err := json.Unmarshal([]byte(`null`), &window); err != nil || window.Start.UnixMilli() != 5 {
 		t.Fatalf("a null window must not overwrite: %+v, %v", window, err)
+	}
+}
+
+// Forward 26.12 and master name the maintenance window's ends startsAt and endsAt and write them as Instants (ISO 8601 text through
+// Forward's mapper), while 1.0.0-261118 and 26.11.2-01 send start and end as epoch milliseconds. A window from any of them must keep
+// its times: reading the wrong names gave two zero times with no error. Source read at f67e2575, 9af13dcd, 46993a8f and 6bc6d4fb, not
+// run against a live build.
+func TestMaintenanceWindowReadsBothBuildsShapes(t *testing.T) {
+	t.Parallel()
+	want := time.UnixMilli(1792000000000).UTC()
+	for name, in := range map[string]string{
+		"start/end millis (primary, 26.11.2)":    `{"start":1792000000000,"end":1792003600000}`,
+		"startsAt/endsAt text (26.12)":           `{"startsAt":"` + want.Format(time.RFC3339Nano) + `","endsAt":"` + want.Add(time.Hour).Format(time.RFC3339Nano) + `"}`,
+		"startsAt/endsAt millis (26.12 numeric)": `{"startsAt":1792000000000,"endsAt":1792003600000}`,
+	} {
+		var w domain.MaintenanceWindow
+		if err := json.Unmarshal([]byte(in), &w); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if !w.Start.Equal(want) || w.End.Sub(w.Start) != time.Hour {
+			t.Errorf("%s: window = %+v", name, w)
+		}
+	}
+	// A number read as milliseconds that is really seconds would land in January 1970 and look like a window: refuse it.
+	var secs domain.MaintenanceWindow
+	if err := json.Unmarshal([]byte(`{"startsAt":1792000000.5,"endsAt":1792003600.5}`), &secs); err == nil {
+		t.Errorf("seconds under startsAt must be refused, got %+v", secs)
+	}
+	var bad domain.MaintenanceWindow
+	if err := json.Unmarshal([]byte(`{"startsAt":"next tuesday","endsAt":"x"}`), &bad); err == nil {
+		t.Errorf("an unreadable time must be an error, got %+v", bad)
 	}
 }

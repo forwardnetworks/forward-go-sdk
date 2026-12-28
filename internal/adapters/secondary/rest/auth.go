@@ -2,7 +2,7 @@ package rest
 
 import (
 	"errors"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"net/http"
 	"strings"
 )

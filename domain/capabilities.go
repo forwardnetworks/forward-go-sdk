@@ -25,6 +25,12 @@ const (
 	CapabilityL3TransitNetworks Capability = "l3-transit-networks"
 	CapabilityConfigNodes       Capability = "config-nodes"
 	CapabilityBGPPrefix         Capability = "bgp-prefix"
+
+	// CapabilityMicroSegmentationSetups gates the Illumio setup and discovery routes, which 26.12 serves and 26.11.2 does not.
+	CapabilityMicroSegmentationSetups Capability = "micro-segmentation-setups"
+
+	// CapabilitySecretStores gates the secret store routes (HashiCorp Vault KV2), which 26.12 serves and 26.11.2 does not.
+	CapabilitySecretStores Capability = "secret-stores"
 )
 
 // ErrUnsupportedOnBuild matches, with errors.Is, the error a gated method returns, before any request, when the profile

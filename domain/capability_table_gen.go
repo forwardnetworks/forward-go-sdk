@@ -5,13 +5,17 @@ package domain
 // capabilityTable says, per track (and for stable, release line), which gated capabilities the pinned build serves.
 var capabilityTable = map[string]map[Capability]CapabilitySupport{
 	"primary": {
-		"bgp-prefix":          CapabilityUnsupported,
-		"config-nodes":        CapabilitySupported,
-		"l3-transit-networks": CapabilitySupported,
+		"bgp-prefix":                CapabilityUnsupported,
+		"config-nodes":              CapabilitySupported,
+		"l3-transit-networks":       CapabilitySupported,
+		"micro-segmentation-setups": CapabilitySupported,
+		"secret-stores":             CapabilitySupported,
 	},
 	"stable 26.11": {
-		"bgp-prefix":          CapabilitySupported,
-		"config-nodes":        CapabilityUnsupported,
-		"l3-transit-networks": CapabilityUnsupported,
+		"bgp-prefix":                CapabilitySupported,
+		"config-nodes":              CapabilityUnsupported,
+		"l3-transit-networks":       CapabilityUnsupported,
+		"micro-segmentation-setups": CapabilityUnsupported,
+		"secret-stores":             CapabilityUnsupported,
 	},
 }

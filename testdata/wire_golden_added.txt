@@ -93,6 +93,76 @@ mode="" PATCH /api/networks/v1/http-credentials auth="Basic dXNlcjpwYXNz" cookie
 mode="service" PATCH /api/networks/v1/http-credentials auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="[{\"type\":\"v1\",\"name\":\"v1\",\"username\":\"v1\",\"password\":\"v1\",\"loginType\":\"v1\",\"autoAssociate\":true}]"
 mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="none" PATCH /api/networks/v1/http-credentials auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="[{\"type\":\"v1\",\"name\":\"v1\",\"username\":\"v1\",\"password\":\"v1\",\"loginType\":\"v1\",\"autoAssociate\":true}]"
+== DNS.Configuration
+mode="" GET /api/integrations/dns auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/integrations/dns auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/integrations/dns auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/integrations/dns auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.CreateGroup
+mode="" POST /api/integrations/dns/groups auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"zones\":[\"example.com\"],\"collectorId\":\"7\",\"servers\":[{\"ip\":\"192.0.2.1\"}]}"
+mode="service" POST /api/integrations/dns/groups auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"zones\":[\"example.com\"],\"collectorId\":\"7\",\"servers\":[{\"ip\":\"192.0.2.1\"}]}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/integrations/dns/groups auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"zones\":[\"example.com\"],\"collectorId\":\"7\",\"servers\":[{\"ip\":\"192.0.2.1\"}]}"
+== DNS.CreateTSIGCredential
+mode="" POST /api/tsig-credentials auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"algorithm\":\"HMAC_SHA256\",\"keyName\":\"v1\",\"key\":\"dGVzdA==\"}"
+mode="service" POST /api/tsig-credentials auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"algorithm\":\"HMAC_SHA256\",\"keyName\":\"v1\",\"key\":\"dGVzdA==\"}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/tsig-credentials auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"algorithm\":\"HMAC_SHA256\",\"keyName\":\"v1\",\"key\":\"dGVzdA==\"}"
+== DNS.DeleteGroup
+mode="" DELETE /api/integrations/dns/groups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" DELETE /api/integrations/dns/groups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" DELETE /api/integrations/dns/groups/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.DeleteTSIGCredential
+mode="" DELETE /api/tsig-credentials/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" DELETE /api/tsig-credentials/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" DELETE /api/tsig-credentials/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.Disable
+mode="" POST /api/integrations/dns?action=disable auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" POST /api/integrations/dns?action=disable auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/integrations/dns?action=disable auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.Enable
+mode="" POST /api/integrations/dns?action=enable auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" POST /api/integrations/dns?action=enable auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/integrations/dns?action=enable auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.GetGroup
+mode="" GET /api/integrations/dns/groups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/integrations/dns/groups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/integrations/dns/groups/v1 auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/integrations/dns/groups/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.ListGroups
+mode="" GET /api/integrations/dns/groups auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/integrations/dns/groups auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/integrations/dns/groups auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/integrations/dns/groups auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.ListGroupsWithResults
+mode="" GET /api/integrations/dns/groups?with=transferResults auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/integrations/dns/groups?with=transferResults auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/integrations/dns/groups?with=transferResults auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/integrations/dns/groups?with=transferResults auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.ListTSIGCredentials
+mode="" GET /api/tsig-credentials auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/tsig-credentials auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/tsig-credentials auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/tsig-credentials auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.TransferZone
+mode="" POST /api/integrations/dns/groups/v1?action=transfer&zone=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" POST /api/integrations/dns/groups/v1?action=transfer&zone=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/integrations/dns/groups/v1?action=transfer&zone=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== DNS.UpdateGroup
+mode="" PATCH /api/integrations/dns/groups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
+mode="service" PATCH /api/integrations/dns/groups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/integrations/dns/groups/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
+== DNS.UpdateTSIGCredential
+mode="" PATCH /api/tsig-credentials/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\"}"
+mode="service" PATCH /api/tsig-credentials/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\"}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/tsig-credentials/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\"}"
 == DeviceTags.AddTagTo
 mode="" POST /api/networks/v1/device-tags/v1?action=addTo&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"devices\":[\"v1\"]}"
 mode="service" POST /api/networks/v1/device-tags/v1?action=addTo&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"devices\":[\"v1\"]}"
@@ -173,11 +243,210 @@ mode="" PUT /api/networks/v1/locations/v1/clusters auth="Basic dXNlcjpwYXNz" coo
 mode="service" PUT /api/networks/v1/locations/v1/clusters auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="[{\"name\":\"v1\",\"devices\":[\"v1\"]}]"
 mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="none" PUT /api/networks/v1/locations/v1/clusters auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="[{\"name\":\"v1\",\"devices\":[\"v1\"]}]"
+== MicroSegmentation.CancelIllumioDiscovery
+mode="" POST /api/networks/v1/micro-segmentation-setups/v1?action=cancel-discovery&type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" POST /api/networks/v1/micro-segmentation-setups/v1?action=cancel-discovery&type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/micro-segmentation-setups/v1?action=cancel-discovery&type=ILLUMIO auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== MicroSegmentation.CreateIllumio
+mode="" POST /api/networks/v1/micro-segmentation-setups?type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"i1\",\"pceUrl\":\"https://pce\",\"illumioOrgId\":\"1\",\"apiKeyId\":\"k1\"}"
+mode="service" POST /api/networks/v1/micro-segmentation-setups?type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"i1\",\"pceUrl\":\"https://pce\",\"illumioOrgId\":\"1\",\"apiKeyId\":\"k1\"}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/micro-segmentation-setups?type=ILLUMIO auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"i1\",\"pceUrl\":\"https://pce\",\"illumioOrgId\":\"1\",\"apiKeyId\":\"k1\"}"
+== MicroSegmentation.Delete
+mode="" DELETE /api/networks/v1/micro-segmentation-setups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" DELETE /api/networks/v1/micro-segmentation-setups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" DELETE /api/networks/v1/micro-segmentation-setups/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== MicroSegmentation.DiscoverIllumio
+mode="" POST /api/networks/v1/micro-segmentation-setups/v1?action=discover&type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" POST /api/networks/v1/micro-segmentation-setups/v1?action=discover&type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/micro-segmentation-setups/v1?action=discover&type=ILLUMIO auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== MicroSegmentation.DiscoveredWorkloads
+mode="" GET /api/networks/v1/micro-segmentation-setups/v1/discovered-workloads?limit=1&offset=1&search=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/networks/v1/micro-segmentation-setups/v1/discovered-workloads?limit=1&offset=1&search=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/networks/v1/micro-segmentation-setups/v1/discovered-workloads?limit=1&offset=1&search=v1 auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/networks/v1/micro-segmentation-setups/v1/discovered-workloads?limit=1&offset=1&search=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== MicroSegmentation.DiscoveryStatus
+mode="" GET /api/networks/v1/micro-segmentation-setups/v1?view=discovery auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/networks/v1/micro-segmentation-setups/v1?view=discovery auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/networks/v1/micro-segmentation-setups/v1?view=discovery auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/networks/v1/micro-segmentation-setups/v1?view=discovery auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== MicroSegmentation.Get
+mode="" GET /api/networks/v1/micro-segmentation-setups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/networks/v1/micro-segmentation-setups/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/networks/v1/micro-segmentation-setups/v1 auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/networks/v1/micro-segmentation-setups/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== MicroSegmentation.List
+mode="" GET /api/networks/v1/micro-segmentation-setups auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/networks/v1/micro-segmentation-setups auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/networks/v1/micro-segmentation-setups auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/networks/v1/micro-segmentation-setups auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== MicroSegmentation.TestIllumio
+mode="" POST /api/networks/v1/micro-segmentation-setup-tests?type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"id\":\"t1\",\"pceUrl\":\"https://pce\",\"illumioOrgId\":\"1\",\"apiKeyId\":\"k1\"}"
+mode="service" POST /api/networks/v1/micro-segmentation-setup-tests?type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"id\":\"t1\",\"pceUrl\":\"https://pce\",\"illumioOrgId\":\"1\",\"apiKeyId\":\"k1\"}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/micro-segmentation-setup-tests?type=ILLUMIO auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"id\":\"t1\",\"pceUrl\":\"https://pce\",\"illumioOrgId\":\"1\",\"apiKeyId\":\"k1\"}"
+== MicroSegmentation.TestIllumioSetup
+mode="" POST /api/networks/v1/micro-segmentation-setups/v1?action=test&type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collect\":false}"
+mode="service" POST /api/networks/v1/micro-segmentation-setups/v1?action=test&type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collect\":false}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/micro-segmentation-setups/v1?action=test&type=ILLUMIO auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collect\":false}"
+== MicroSegmentation.UpdateIllumio
+mode="" PATCH /api/networks/v1/micro-segmentation-setups/v1?type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collect\":false}"
+mode="service" PATCH /api/networks/v1/micro-segmentation-setups/v1?type=ILLUMIO auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collect\":false}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/networks/v1/micro-segmentation-setups/v1?type=ILLUMIO auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collect\":false}"
+== NetworkMaps.AddLinkAppearanceRule
+mode="" POST /api/networks/v1/maps/v1/link-appearance-rules auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"selector\":{\"type\":\"BGP\",\"peeringType\":\"INTERNAL\"},\"strokeStyle\":\"DASHED\"}"
+mode="service" POST /api/networks/v1/maps/v1/link-appearance-rules auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"selector\":{\"type\":\"BGP\",\"peeringType\":\"INTERNAL\"},\"strokeStyle\":\"DASHED\"}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/maps/v1/link-appearance-rules auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"selector\":{\"type\":\"BGP\",\"peeringType\":\"INTERNAL\"},\"strokeStyle\":\"DASHED\"}"
+== NetworkMaps.Create
+mode="" POST /api/networks/v1/maps auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\"}"
+mode="service" POST /api/networks/v1/maps auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\"}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/maps auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\"}"
+== NetworkMaps.CreateDirectory
+mode="" PUT /api/networks/v1/map-directories/%2Fv1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" PUT /api/networks/v1/map-directories/%2Fv1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PUT /api/networks/v1/map-directories/%2Fv1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== NetworkMaps.Delete
+mode="" DELETE /api/networks/v1/maps/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" DELETE /api/networks/v1/maps/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" DELETE /api/networks/v1/maps/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== NetworkMaps.DeleteDirectory
+mode="" DELETE /api/networks/v1/map-directories/%2Fv1?deleteMaps=true auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" DELETE /api/networks/v1/map-directories/%2Fv1?deleteMaps=true auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" DELETE /api/networks/v1/map-directories/%2Fv1?deleteMaps=true auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== NetworkMaps.DeleteLinkAppearanceRule
+mode="" DELETE /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" DELETE /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" DELETE /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== NetworkMaps.EditDevices
+mode="" PATCH /api/networks/v1/maps/v1/devices?snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"devicesToRemove\":[\"v1\"]}"
+mode="service" PATCH /api/networks/v1/maps/v1/devices?snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"devicesToRemove\":[\"v1\"]}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/networks/v1/maps/v1/devices?snapshotId=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"devicesToRemove\":[\"v1\"]}"
+== NetworkMaps.EditDirectory
+mode="" PATCH /api/networks/v1/map-directories/%2Fv1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"path\":\"/v2\"}"
+mode="service" PATCH /api/networks/v1/map-directories/%2Fv1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"path\":\"/v2\"}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/networks/v1/map-directories/%2Fv1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"path\":\"/v2\"}"
+== NetworkMaps.EditHiddenLinks
+mode="" PATCH /api/networks/v1/maps/v1/hidden-links?snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"hiddenLinksToRemove\":[{\"port1\":\"a x\",\"port2\":\"b y\"}]}"
+mode="service" PATCH /api/networks/v1/maps/v1/hidden-links?snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"hiddenLinksToRemove\":[{\"port1\":\"a x\",\"port2\":\"b y\"}]}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/networks/v1/maps/v1/hidden-links?snapshotId=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"hiddenLinksToRemove\":[{\"port1\":\"a x\",\"port2\":\"b y\"}]}"
+== NetworkMaps.EditInterfaceSettings
+mode="" PATCH /api/networks/v1/maps/v1/interface-settings?snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"settingsToRemove\":[\"v1 v1\"]}"
+mode="service" PATCH /api/networks/v1/maps/v1/interface-settings?snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"settingsToRemove\":[\"v1 v1\"]}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/networks/v1/maps/v1/interface-settings?snapshotId=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"settingsToRemove\":[\"v1 v1\"]}"
+== NetworkMaps.EditLinkAppearanceRule
+mode="" PATCH /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"position\":0}"
+mode="service" PATCH /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"position\":0}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"position\":0}"
+== NetworkMaps.LinkAppearanceRule
+mode="" GET /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/networks/v1/maps/v1/link-appearance-rules/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== NetworkMaps.LinkAppearanceRules
+mode="" GET /api/networks/v1/maps/v1/link-appearance-rules auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/networks/v1/maps/v1/link-appearance-rules auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/networks/v1/maps/v1/link-appearance-rules auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/networks/v1/maps/v1/link-appearance-rules auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== NetworkMaps.Update
+mode="" PATCH /api/networks/v1/maps/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"pinned\":true}"
+mode="service" PATCH /api/networks/v1/maps/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"pinned\":true}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/networks/v1/maps/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"pinned\":true}"
 == Networks.PathsBulkSeq
 mode="" POST /api/networks/v1/paths-bulk-seq auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json-seq, application/json" content-type="application/json" body="{\"queries\":[{\"from\":\"v1\",\"srcIp\":\"v1\",\"dstIp\":\"v1\",\"ipProto\":1,\"srcPort\":\"v1\",\"dstPort\":\"v1\",\"icmpType\":1,\"fin\":1,\"syn\":1,\"rst\":1,\"psh\":1,\"ack\":1,\"urg\":1,\"appId\":\"v1\",\"userId\":\"v1\",\"userGroupId\":\"v1\",\"url\":\"v1\",\"domain\":\"v1\"}]}"
 mode="service" POST /api/networks/v1/paths-bulk-seq auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json-seq, application/json" content-type="application/json" body="{\"queries\":[{\"from\":\"v1\",\"srcIp\":\"v1\",\"dstIp\":\"v1\",\"ipProto\":1,\"srcPort\":\"v1\",\"dstPort\":\"v1\",\"icmpType\":1,\"fin\":1,\"syn\":1,\"rst\":1,\"psh\":1,\"ack\":1,\"urg\":1,\"appId\":\"v1\",\"userId\":\"v1\",\"userGroupId\":\"v1\",\"url\":\"v1\",\"domain\":\"v1\"}]}"
 mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="none" POST /api/networks/v1/paths-bulk-seq auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json-seq, application/json" content-type="application/json" body="{\"queries\":[{\"from\":\"v1\",\"srcIp\":\"v1\",\"dstIp\":\"v1\",\"ipProto\":1,\"srcPort\":\"v1\",\"dstPort\":\"v1\",\"icmpType\":1,\"fin\":1,\"syn\":1,\"rst\":1,\"psh\":1,\"ack\":1,\"urg\":1,\"appId\":\"v1\",\"userId\":\"v1\",\"userGroupId\":\"v1\",\"url\":\"v1\",\"domain\":\"v1\"}]}"
+== SecretStores.Create
+mode="" POST /api/secret-stores?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"enabled\":true,\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"},\"allowedForAllNetworks\":true}"
+mode="service" POST /api/secret-stores?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"enabled\":true,\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"},\"allowedForAllNetworks\":true}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/secret-stores?type=HASHICORP auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"enabled\":true,\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"},\"allowedForAllNetworks\":true}"
+== SecretStores.Delete
+mode="" DELETE /api/secret-stores/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" DELETE /api/secret-stores/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" DELETE /api/secret-stores/v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== SecretStores.Enabled
+mode="" GET /api/secret-stores auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/secret-stores auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/secret-stores auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/secret-stores auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== SecretStores.Ensure
+mode="" GET /api/secret-stores auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="" POST /api/secret-stores?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"enabled\":true,\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"},\"allowedForAllNetworks\":true}"
+mode="service" GET /api/secret-stores auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" POST /api/secret-stores?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"enabled\":true,\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"},\"allowedForAllNetworks\":true}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/secret-stores auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/secret-stores auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/secret-stores?type=HASHICORP auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"name\":\"v1\",\"enabled\":true,\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"},\"allowedForAllNetworks\":true}"
+== SecretStores.Get
+mode="" GET /api/secret-stores/v1?with=usage auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/secret-stores/v1?with=usage auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/secret-stores/v1?with=usage auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/secret-stores/v1?with=usage auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== SecretStores.List
+mode="" GET /api/secret-stores?with=usage auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/secret-stores?with=usage auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/secret-stores?with=usage auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/secret-stores?with=usage auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== SecretStores.NetworkStores
+mode="" GET /api/networks/v1/secret-stores auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/networks/v1/secret-stores auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/networks/v1/secret-stores auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/networks/v1/secret-stores auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== SecretStores.ReplaceAuth
+mode="" PATCH /api/secret-stores/v1?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"}}"
+mode="service" PATCH /api/secret-stores/v1?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"}}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/secret-stores/v1?type=HASHICORP auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"}}"
+== SecretStores.RequireEnabled
+mode="" GET /api/secret-stores auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" GET /api/secret-stores auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="browser" GET /api/secret-stores auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" GET /api/secret-stores auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+== SecretStores.SetEnabled
+mode="" PATCH /api/secret-stores?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
+mode="service" PATCH /api/secret-stores?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/secret-stores?type=HASHICORP auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
+== SecretStores.Test
+mode="" POST /api/secret-store-tests?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"}}"
+mode="service" POST /api/secret-store-tests?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"}}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/secret-store-tests?type=HASHICORP auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"url\":\"https://v1\",\"disableSslValidation\":false,\"auth\":{\"type\":\"TOKEN\",\"token\":\"v1\"}}"
+== SecretStores.TestFetch
+mode="" POST /api/networks/v1/secret-stores/v1?action=test-fetch&type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collectorId\":\"v1\",\"path\":\"v1\",\"key\":\"v1\"}"
+mode="service" POST /api/networks/v1/secret-stores/v1?action=test-fetch&type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collectorId\":\"v1\",\"path\":\"v1\",\"key\":\"v1\"}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/secret-stores/v1?action=test-fetch&type=HASHICORP auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"collectorId\":\"v1\",\"path\":\"v1\",\"key\":\"v1\"}"
+== SecretStores.TestSaved
+mode="" POST /api/secret-stores/v1?action=test&type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body=""
+mode="service" POST /api/secret-stores/v1?action=test&type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body=""
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/secret-stores/v1?action=test&type=HASHICORP auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body=""
+== SecretStores.Update
+mode="" PATCH /api/secret-stores/v1?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
+mode="service" PATCH /api/secret-stores/v1?type=HASHICORP auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
+mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" PATCH /api/secret-stores/v1?type=HASHICORP auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"enabled\":true}"
 == SyntheticNodes.AddConnection
 mode="" POST /api/networks/v1/l3-vpns/v1/connections auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"uplinkPort\":{\"device\":\"v1\",\"port\":\"v1\"},\"gatewayPort\":{\"device\":\"v1\",\"port\":\"v1\"},\"vlan\":1,\"name\":\"v1\",\"vrf\":\"v1\",\"site\":\"v1\",\"subnetAutoDiscovery\":\"v1\",\"subnets\":[\"v1\"],\"advertisesDefaultRoute\":true,\"peerIps\":[\"v1\"],\"backdoorLinkPorts\":[{\"device\":\"v1\",\"port\":\"v1\"}],\"source\":\"v1\",\"error\":{\"uplinkPort\":\"v1\",\"gatewayPort\":\"v1\",\"vlan\":\"v1\",\"name\":\"v1\",\"vrf\":\"v1\",\"site\":\"v1\",\"subnetAutoDiscovery\":\"v1\",\"subnets\":\"v1\",\"advertisesDefaultRoute\":\"v1\",\"peerIps\":\"v1\",\"backdoorLinkPorts\":\"v1\"}}"
 mode="service" POST /api/networks/v1/l3-vpns/v1/connections auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="application/json" body="{\"uplinkPort\":{\"device\":\"v1\",\"port\":\"v1\"},\"gatewayPort\":{\"device\":\"v1\",\"port\":\"v1\"},\"vlan\":1,\"name\":\"v1\",\"vrf\":\"v1\",\"site\":\"v1\",\"subnetAutoDiscovery\":\"v1\",\"subnets\":[\"v1\"],\"advertisesDefaultRoute\":true,\"peerIps\":[\"v1\"],\"backdoorLinkPorts\":[{\"device\":\"v1\",\"port\":\"v1\"}],\"source\":\"v1\",\"error\":{\"uplinkPort\":\"v1\",\"gatewayPort\":\"v1\",\"vlan\":\"v1\",\"name\":\"v1\",\"vrf\":\"v1\",\"site\":\"v1\",\"subnetAutoDiscovery\":\"v1\",\"subnets\":\"v1\",\"advertisesDefaultRoute\":\"v1\",\"peerIps\":\"v1\",\"backdoorLinkPorts\":\"v1\"}}"

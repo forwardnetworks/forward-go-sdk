@@ -87,6 +87,8 @@ func (e *ErrorResponse) Is(target error) bool {
 		return e.Kind == ErrorKindAccountLocked
 	case ErrTrustedCertificateApplyInProgress:
 		return e.Kind == ErrorKindTrustedCertificateApplyInProgress
+	case ErrZoneTransferInProgress:
+		return e.Kind == ErrorKindZoneTransferInProgress
 	case ErrUnknownOrgProperty:
 		return e.Kind == ErrorKindUnknownOrgProperty
 	case ErrUnknownNetworkProperty:
@@ -178,3 +180,11 @@ func RateLimitLockout(err error) (time.Duration, bool) {
 func IsGone(err error) bool {
 	return IsStatus(err, http.StatusNotFound) && !errors.Is(err, ErrEndpointNotServed)
 }
+
+// ErrSecretStoresDisabled is returned by SecretStores.RequireEnabled (the use case) when the HashiCorp store type is switched off in the
+// org: the routes are served, but no store serves a credential until SetEnabled(true). It is not ErrEndpointNotServed, which means this
+// Forward has no secret stores at all, and it is not an ErrorResponse kind: Forward answers the read that finds it with 200.
+var ErrSecretStoresDisabled = errors.New("forward: the HashiCorp secret store type is switched off in this org")
+
+// ErrSecretStoreAmbiguous is returned by SecretStores.Ensure when two stores have the name it was given, so the name does not pick one.
+var ErrSecretStoreAmbiguous = errors.New("forward: more than one secret store has that name")

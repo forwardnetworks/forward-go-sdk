@@ -6,5 +6,8 @@
 # 2026-10-07: ~/src/fwd was re-cloned as one squashed commit, so the older pinned commits (15398425a69, 67e89c87124) no longer exist.
 # 2026-11-23: moved to Skyforge's current pin records (resolved 2026-11-18 and 2026-11-20): primary = 1.0.0-261118 (appserver-pin-46993a8f8c9),
 # stable = 26.11.2-01 (appserver-pin-6bc6d4fbb06). Forward's 1.0.0 line no longer maps bgp-prefix-search/-trace/-details (see routecheck-allow.txt).
-primary=46993a8f8c95f5cd012d09276dd252808150c0dd
+# 2026-12-23: primary moved to Skyforge's 26.12.0-10 build: upstream fwd 062a33c20ccefc15a93a7340d50b537d8e01af2c (tag appserver-pin-062a33c20cc),
+# from skyforge deploy/gitops/builds/fwd-primary-26.12.0-10-build-digests.txt (fwd_sha). The running build e6ebd1792a4 is that commit plus
+# Skyforge's patch series, which exists only in the build. Stable stays 26.11.2-01.
+primary=062a33c20ccefc15a93a7340d50b537d8e01af2c
 stable=6bc6d4fbb0690bbbaa7ce17e2216885974df7e0f

@@ -7,8 +7,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	forward "github.com/forwardnetworks/forward-go-sdk"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	forward "github.com/forwardnetworks/forward-go-sdk/v26"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 func newCloudAccountsCmd() *cobra.Command {

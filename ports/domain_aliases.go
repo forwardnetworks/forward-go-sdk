@@ -3,7 +3,7 @@ package ports
 // The domain values the ports speak, re-exported so an adapter imports this package and nothing else (the hexagonal rule 4,
 // the v0.9 hexagonal split).
 
-import "github.com/forwardnetworks/forward-go-sdk/domain"
+import "github.com/forwardnetworks/forward-go-sdk/v26/domain"
 
 type ClusterOperation = domain.ClusterOperation
 type CollectionOperationState = domain.CollectionOperationState
@@ -30,6 +30,7 @@ var ErrSnapshotMergeConflict = domain.ErrSnapshotMergeConflict
 var ErrSnapshotNotProcessed = domain.ErrSnapshotNotProcessed
 var ErrSnapshotProcessingFailed = domain.ErrSnapshotProcessingFailed
 var ErrTrustedCertificateApplyInProgress = domain.ErrTrustedCertificateApplyInProgress
+var ErrZoneTransferInProgress = domain.ErrZoneTransferInProgress
 var ErrUnknownNetworkProperty = domain.ErrUnknownNetworkProperty
 var ErrUnknownOrgProperty = domain.ErrUnknownOrgProperty
 var ErrUnlicensedOperation = domain.ErrUnlicensedOperation
@@ -57,6 +58,7 @@ const ErrorKindSnapshotMergeConflict = domain.ErrorKindSnapshotMergeConflict
 const ErrorKindSnapshotNotProcessed = domain.ErrorKindSnapshotNotProcessed
 const ErrorKindSnapshotProcessingFailed = domain.ErrorKindSnapshotProcessingFailed
 const ErrorKindTrustedCertificateApplyInProgress = domain.ErrorKindTrustedCertificateApplyInProgress
+const ErrorKindZoneTransferInProgress = domain.ErrorKindZoneTransferInProgress
 const ErrorKindUnknownNetworkProperty = domain.ErrorKindUnknownNetworkProperty
 const ErrorKindUnknownOrgProperty = domain.ErrorKindUnknownOrgProperty
 const ErrorKindUnlicensedOperation = domain.ErrorKindUnlicensedOperation
@@ -292,6 +294,14 @@ type MetricQuery = domain.MetricQuery
 type MissingDevice = domain.MissingDevice
 type MistDiscovery = domain.MistDiscovery
 type MistSetup = domain.MistSetup
+type MicroSegmentationSetup = domain.MicroSegmentationSetup
+type MicroSegmentationTestResult = domain.MicroSegmentationTestResult
+type MicroSegmentationDiscoveryStatus = domain.MicroSegmentationDiscoveryStatus
+type NewIllumioSetup = domain.NewIllumioSetup
+type IllumioSetupPatch = domain.IllumioSetupPatch
+type IllumioConnectivityTest = domain.IllumioConnectivityTest
+type DiscoveredWorkload = domain.DiscoveredWorkload
+type DiscoveredWorkloadPage = domain.DiscoveredWorkloadPage
 type NQECheckInfo = domain.NQECheckInfo
 type NQECommitDryRun = domain.NQECommitDryRun
 type NQECommitRequest = domain.NQECommitRequest
@@ -318,7 +328,16 @@ type NQERunMetric = domain.NQERunMetric
 type NQERunMetricsOptions = domain.NQERunMetricsOptions
 type NQESummaryAssist = domain.NQESummaryAssist
 type Network = domain.Network
+type LinkAppearanceRule = domain.LinkAppearanceRule
+type LinkAppearanceRuleDef = domain.LinkAppearanceRuleDef
+type LinkAppearanceRulePatch = domain.LinkAppearanceRulePatch
 type NetworkMap = domain.NetworkMap
+type NetworkMapDevicePatch = domain.NetworkMapDevicePatch
+type NetworkMapDirectoryPatch = domain.NetworkMapDirectoryPatch
+type NetworkMapHiddenLinksPatch = domain.NetworkMapHiddenLinksPatch
+type NetworkMapInterfaceSettingsPatch = domain.NetworkMapInterfaceSettingsPatch
+type NetworkMapPatch = domain.NetworkMapPatch
+type NewNetworkMap = domain.NewNetworkMap
 type NetworkMapDirectories = domain.NetworkMapDirectories
 type NetworkMapInfo = domain.NetworkMapInfo
 type NetworkMapSnapshot = domain.NetworkMapSnapshot
@@ -537,3 +556,60 @@ type SyntheticConnectionFilter = domain.SyntheticConnectionFilter
 type SyntheticConnectionsResult = domain.SyntheticConnectionsResult
 type SyntheticDevicePort = domain.SyntheticDevicePort
 type SyntheticQueryError = domain.SyntheticQueryError
+
+type Secret = domain.Secret
+type VaultAuthType = domain.VaultAuthType
+type VaultAuth = domain.VaultAuth
+type StoredVaultAuth = domain.StoredVaultAuth
+type SecretStoreTestStatus = domain.SecretStoreTestStatus
+type SecretStoreTestResult = domain.SecretStoreTestResult
+type SecretStoreNetworkUsage = domain.SecretStoreNetworkUsage
+type SecretStore = domain.SecretStore
+type SecretStoreList = domain.SecretStoreList
+type NewSecretStore = domain.NewSecretStore
+type SecretStorePatch = domain.SecretStorePatch
+type SecretStoreConnectivityTest = domain.SecretStoreConnectivityTest
+type SecretStoreTestTask = domain.SecretStoreTestTask
+type SecretStoreTestResponse = domain.SecretStoreTestResponse
+type NetworkSecretStore = domain.NetworkSecretStore
+type SecretRef = domain.SecretRef
+type SecretFetchTest = domain.SecretFetchTest
+type SecretFetchResult = domain.SecretFetchResult
+
+func AppRoleAuth(roleID string, secretID Secret, mountPath string) VaultAuth {
+	return domain.AppRoleAuth(roleID, secretID, mountPath)
+}
+
+func CertificateAuth(bundle, passphrase Secret, mountPath, role string) VaultAuth {
+	return domain.CertificateAuth(bundle, passphrase, mountPath, role)
+}
+
+func TokenAuth(token Secret) VaultAuth { return domain.TokenAuth(token) }
+
+type TSIGAlgorithm = domain.TSIGAlgorithm
+
+const (
+	TSIGHmacMD5         = domain.TSIGHmacMD5
+	TSIGHmacSHA1        = domain.TSIGHmacSHA1
+	TSIGHmacSHA224      = domain.TSIGHmacSHA224
+	TSIGHmacSHA256      = domain.TSIGHmacSHA256
+	TSIGHmacSHA384      = domain.TSIGHmacSHA384
+	TSIGHmacSHA512      = domain.TSIGHmacSHA512
+	ZoneTransferSuccess = domain.ZoneTransferSuccess
+	ZoneTransferFailure = domain.ZoneTransferFailure
+)
+
+type TSIGKey = domain.TSIGKey
+type TSIGCredential = domain.TSIGCredential
+type NewTSIGCredential = domain.NewTSIGCredential
+type TSIGCredentialPatch = domain.TSIGCredentialPatch
+type DNSServer = domain.DNSServer
+type NewDNSGroup = domain.NewDNSGroup
+type DNSGroup = domain.DNSGroup
+type DNSGroupPatch = domain.DNSGroupPatch
+type DNSGroupWithResults = domain.DNSGroupWithResults
+type DNSAttemptedServer = domain.DNSAttemptedServer
+type ZoneTransferResult = domain.ZoneTransferResult
+type DNSConfiguration = domain.DNSConfiguration
+
+var ValidateDirectoryPath = domain.ValidateDirectoryPath

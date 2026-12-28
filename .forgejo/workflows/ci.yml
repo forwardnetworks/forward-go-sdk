@@ -69,18 +69,22 @@ jobs:
           git -C src log --oneline -1
           go version
 
-      - name: clone skyforge/fwd (no checkout) for the tests that read Forward's source
-        # Tests and release-check read Forward's API files with `git show <commit>:path`; with no clone they SKIP, and a skip
-        # must not become a pass. Measured on this pool: a full clone takes about 9.5 minutes (3.5 GB .git); --no-checkout
-        # avoids the 2.5 GB worktree. A partial clone would be faster but was not measured.
+      - name: fetch the pinned commits of skyforge/fwd (no checkout) for the tests that read Forward's source
+        # Tests and release-check read Forward's files at the commits of scripts/forward-pins (`git archive`, `ls-tree`, `show`); without
+        # them they SKIP, and a skip must not become a pass. They never read the history, so only these commits are fetched: 452 MB in
+        # 136 s, against 3.5 GB in 11 to more than 75 minutes for a clone (forge-ci#850).
         run: |
           set -eu
           export GIT_TERMINAL_PROMPT=0
-          mkdir -p "$HOME/src"
-          git clone -q --no-checkout "http://forge-ci-read-fwd@forgejo.gitea.svc.cluster.local:3000/skyforge/fwd.git" "$HOME/src/fwd"
-          git -C "$HOME/src/fwd" cat-file -e 6bc6d4fbb0690bbbaa7ce17e2216885974df7e0f^{commit}
-          git -C "$HOME/src/fwd" cat-file -e 46993a8f8c95f5cd012d09276dd252808150c0dd^{commit}
-          # Both git steps are done and the clone is local: remove the writable copy of the credential and the git helper, so git
+          grep -vE '^[[:space:]]*(#|$)' src/scripts/forward-pins > "$HOME/pins" || { echo "scripts/forward-pins names no commit" >&2; exit 1; }
+          if grep -vE '^[a-z0-9-]+=[0-9a-f]{40}$' "$HOME/pins"; then echo "scripts/forward-pins: not a name=commit line (above)" >&2; exit 1; fi
+          git init -q "$HOME/src/fwd"
+          git -C "$HOME/src/fwd" remote add origin "http://forge-ci-read-fwd@forgejo.gitea.svc.cluster.local:3000/skyforge/fwd.git"
+          while IFS== read -r name commit; do
+            git -C "$HOME/src/fwd" fetch -q --no-tags --depth 1 origin "$commit" || { echo "pin $name: $commit cannot be fetched" >&2; exit 1; }
+            git -C "$HOME/src/fwd" cat-file -e "$commit^{commit}"
+          done < "$HOME/pins"
+          # Both git steps are done and the commits are local: remove the writable copy of the credential and the git helper, so git
           # in the later steps cannot use it. This does NOT stop the test code reading the pool's read-only mount at
           # /run/forge-ci/git-credentials (see the KNOWN EXPOSURE in the header). Nothing after this step needs the forge.
           rm -f "$HOME/.git-credentials"

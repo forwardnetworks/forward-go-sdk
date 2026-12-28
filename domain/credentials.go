@@ -13,6 +13,14 @@ type CLICredentialRequest struct {
 	PrivilegedModePasswordID string `json:"privilegedModePasswordId,omitempty"`
 	PrivilegeLevel           *int32 `json:"privilegeLevel,omitempty"`
 	AutoAssociate            *bool  `json:"autoAssociate,omitempty"`
+
+	// PasswordRef points the password at a secret in a store (26.12 and later) instead of holding it: set it or Password, not both.
+	PasswordRef *SecretRef `json:"-"`
+	// SSHKey is the private key of an SSH_KEY credential, or SSHKeyRef the secret that holds it: exactly one for that type, and neither
+	// for any other. SSHCert is the key's certificate. An SSH_KEY credential takes no password.
+	SSHKey    Secret     `json:"-"`
+	SSHKeyRef *SecretRef `json:"-"`
+	SSHCert   string     `json:"-"`
 }
 
 // CLICredential is a stored CLI credential. PasswordID is an opaque identifier
@@ -28,6 +36,12 @@ type CLICredential struct {
 	AutoAssociate            *bool  `json:"autoAssociate,omitempty"`
 	CreatedBy                string `json:"createdBy,omitempty"`
 	CreatedAt                string `json:"createdAt,omitempty"`
+
+	// PasswordRef and SSHKeyRef say where the password or the SSH key lives when it was given as a store reference (26.12 and later);
+	// Forward then returns no password id. SSHCert is the key's certificate.
+	PasswordRef *SecretRef `json:"-"`
+	SSHKeyRef   *SecretRef `json:"-"`
+	SSHCert     string     `json:"-"`
 }
 
 // SNMP credentials, typed from Forward's own model (SnmpCredential.java).
@@ -134,6 +148,10 @@ type HTTPCredentialRequest struct {
 	Password      string `json:"password"`
 	LoginType     string `json:"loginType,omitempty"`
 	AutoAssociate *bool  `json:"autoAssociate,omitempty"`
+
+	// PasswordRef points the password or API key at a secret in a store (26.12 and later) instead of holding it: set it or Password,
+	// not both.
+	PasswordRef *SecretRef `json:"-"`
 }
 
 // HTTPCredential is a stored HTTP credential.
@@ -147,6 +165,10 @@ type HTTPCredential struct {
 	AutoAssociate *bool  `json:"autoAssociate,omitempty"`
 	CreatedBy     string `json:"createdBy,omitempty"`
 	CreatedAt     string `json:"createdAt,omitempty"`
+
+	// PasswordRef says where the password lives when it was given as a store reference (26.12 and later); Forward then returns no
+	// password id.
+	PasswordRef *SecretRef `json:"-"`
 }
 
 // CLICredentialPatch changes part of a stored CLI credential. Every field is a
@@ -160,6 +182,13 @@ type CLICredentialPatch struct {
 	PrivilegedModePasswordID *string `json:"privilegedModePasswordId,omitempty"`
 	PrivilegeLevel           *int32  `json:"privilegeLevel,omitempty"`
 	AutoAssociate            *bool   `json:"autoAssociate,omitempty"`
+
+	// PasswordRef sets the password to a secret in a store; not with Password.
+	PasswordRef *SecretRef `json:"-"`
+	// SSHKey, SSHKeyRef and SSHCert change an SSH_KEY credential's key (a string or a store reference, not both) and certificate.
+	SSHKey    *Secret    `json:"-"`
+	SSHKeyRef *SecretRef `json:"-"`
+	SSHCert   *string    `json:"-"`
 }
 
 // HTTPCredentialPatch changes part of a stored HTTP credential.
@@ -169,4 +198,7 @@ type HTTPCredentialPatch struct {
 	Password      *string `json:"password,omitempty"`
 	LoginType     *string `json:"loginType,omitempty"`
 	AutoAssociate *bool   `json:"autoAssociate,omitempty"`
+
+	// PasswordRef sets the password or API key to a secret in a store; not with Password.
+	PasswordRef *SecretRef `json:"-"`
 }

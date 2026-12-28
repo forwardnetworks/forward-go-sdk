@@ -702,6 +702,48 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"CustomCommandGroups.Validate": {
 		{Method: "POST", Route: "/api/networks/{networkId}/custom-command-groups"},
 	},
+	"DNS.Configuration": {
+		{Method: "GET", Route: "/api/integrations/dns"},
+	},
+	"DNS.CreateGroup": {
+		{Method: "POST", Route: "/api/integrations/dns/groups"},
+	},
+	"DNS.CreateTSIGCredential": {
+		{Method: "POST", Route: "/api/tsig-credentials"},
+	},
+	"DNS.DeleteGroup": {
+		{Method: "DELETE", Route: "/api/integrations/dns/groups/{name}"},
+	},
+	"DNS.DeleteTSIGCredential": {
+		{Method: "DELETE", Route: "/api/tsig-credentials/{credentialId}"},
+	},
+	"DNS.Disable": {
+		{Method: "POST", Route: "/api/integrations/dns"},
+	},
+	"DNS.Enable": {
+		{Method: "POST", Route: "/api/integrations/dns"},
+	},
+	"DNS.GetGroup": {
+		{Method: "GET", Route: "/api/integrations/dns/groups/{name}"},
+	},
+	"DNS.ListGroups": {
+		{Method: "GET", Route: "/api/integrations/dns/groups"},
+	},
+	"DNS.ListGroupsWithResults": {
+		{Method: "GET", Route: "/api/integrations/dns/groups"},
+	},
+	"DNS.ListTSIGCredentials": {
+		{Method: "GET", Route: "/api/tsig-credentials"},
+	},
+	"DNS.TransferZone": {
+		{Method: "POST", Route: "/api/integrations/dns/groups/{name}"},
+	},
+	"DNS.UpdateGroup": {
+		{Method: "PATCH", Route: "/api/integrations/dns/groups/{name}"},
+	},
+	"DNS.UpdateTSIGCredential": {
+		{Method: "PATCH", Route: "/api/tsig-credentials/{credentialId}"},
+	},
 	"Dashboards.Defaults": {
 		{Method: "GET", Route: "/api/networks/{networkId}/dashboards"},
 	},
@@ -1381,6 +1423,39 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"Locations.ReplaceClusters": {
 		{Method: "PUT", Route: "/api/networks/{networkId}/locations/{locationId}/clusters"},
 	},
+	"MicroSegmentation.CancelIllumioDiscovery": {
+		{Method: "POST", Route: "/api/networks/{networkId}/micro-segmentation-setups/{setupName}"},
+	},
+	"MicroSegmentation.CreateIllumio": {
+		{Method: "POST", Route: "/api/networks/{networkId}/micro-segmentation-setups"},
+	},
+	"MicroSegmentation.Delete": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/micro-segmentation-setups/{setupName}"},
+	},
+	"MicroSegmentation.DiscoverIllumio": {
+		{Method: "POST", Route: "/api/networks/{networkId}/micro-segmentation-setups/{setupName}"},
+	},
+	"MicroSegmentation.DiscoveredWorkloads": {
+		{Method: "GET", Route: "/api/networks/{networkId}/micro-segmentation-setups/{setupName}/discovered-workloads"},
+	},
+	"MicroSegmentation.DiscoveryStatus": {
+		{Method: "GET", Route: "/api/networks/{networkId}/micro-segmentation-setups/{setupName}"},
+	},
+	"MicroSegmentation.Get": {
+		{Method: "GET", Route: "/api/networks/{networkId}/micro-segmentation-setups/{setupName}"},
+	},
+	"MicroSegmentation.List": {
+		{Method: "GET", Route: "/api/networks/{networkId}/micro-segmentation-setups"},
+	},
+	"MicroSegmentation.TestIllumio": {
+		{Method: "POST", Route: "/api/networks/{networkId}/micro-segmentation-setup-tests"},
+	},
+	"MicroSegmentation.TestIllumioSetup": {
+		{Method: "POST", Route: "/api/networks/{networkId}/micro-segmentation-setups/{setupName}"},
+	},
+	"MicroSegmentation.UpdateIllumio": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/micro-segmentation-setups/{setupName}"},
+	},
 	"NQE.ACLCounts": {
 		{Method: "POST", Route: "/api/nqe"},
 	},
@@ -1502,14 +1577,53 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	"NQERepository.ListHeadQueries": {
 		{Method: "GET", Route: "/api/nqe/repos/org/commits/head/queries"},
 	},
+	"NetworkMaps.AddLinkAppearanceRule": {
+		{Method: "POST", Route: "/api/networks/{networkId}/maps/{mapId}/link-appearance-rules"},
+	},
+	"NetworkMaps.Create": {
+		{Method: "POST", Route: "/api/networks/{networkId}/maps"},
+	},
+	"NetworkMaps.CreateDirectory": {
+		{Method: "PUT", Route: "/api/networks/{networkId}/map-directories/{directory}"},
+	},
+	"NetworkMaps.Delete": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/maps/{mapId}"},
+	},
+	"NetworkMaps.DeleteDirectory": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/map-directories/{directory}"},
+	},
+	"NetworkMaps.DeleteLinkAppearanceRule": {
+		{Method: "DELETE", Route: "/api/networks/{networkId}/maps/{mapId}/link-appearance-rules/{ruleId}"},
+	},
 	"NetworkMaps.Directories": {
 		{Method: "GET", Route: "/api/networks/{networkId}/map-directories"},
+	},
+	"NetworkMaps.EditDevices": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/maps/{mapId}/devices"},
+	},
+	"NetworkMaps.EditDirectory": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/map-directories/{directory}"},
+	},
+	"NetworkMaps.EditHiddenLinks": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/maps/{mapId}/hidden-links"},
+	},
+	"NetworkMaps.EditInterfaceSettings": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/maps/{mapId}/interface-settings"},
+	},
+	"NetworkMaps.EditLinkAppearanceRule": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/maps/{mapId}/link-appearance-rules/{ruleId}"},
 	},
 	"NetworkMaps.Get": {
 		{Method: "GET", Route: "/api/networks/{networkId}/maps/{mapId}"},
 	},
 	"NetworkMaps.GetWithDirectory": {
 		{Method: "GET", Route: "/api/networks/{networkId}/maps/{mapId}"},
+	},
+	"NetworkMaps.LinkAppearanceRule": {
+		{Method: "GET", Route: "/api/networks/{networkId}/maps/{mapId}/link-appearance-rules/{ruleId}"},
+	},
+	"NetworkMaps.LinkAppearanceRules": {
+		{Method: "GET", Route: "/api/networks/{networkId}/maps/{mapId}/link-appearance-rules"},
 	},
 	"NetworkMaps.List": {
 		{Method: "GET", Route: "/api/networks/{networkId}/maps"},
@@ -1519,6 +1633,9 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"NetworkMaps.Structures": {
 		{Method: "GET", Route: "/api/networks/{networkId}/maps/{mapId}/structures"},
+	},
+	"NetworkMaps.Update": {
+		{Method: "PATCH", Route: "/api/networks/{networkId}/maps/{mapId}"},
 	},
 	"Networks.CheckAccess": {
 		{Method: "GET", Route: "/api/networks"},
@@ -2122,6 +2239,50 @@ var sdkCoverageCatalog = map[string][]CoverageOperation{
 	},
 	"Scorecards.Trends": {
 		{Method: "GET", Route: "/api/networks/{networkId}/scorecards"},
+	},
+	"SecretStores.Create": {
+		{Method: "POST", Route: "/api/secret-stores"},
+	},
+	"SecretStores.Delete": {
+		{Method: "DELETE", Route: "/api/secret-stores/{secretStoreId}"},
+	},
+	"SecretStores.Enabled": {
+		{Method: "GET", Route: "/api/secret-stores"},
+	},
+	"SecretStores.Ensure": {
+		{Method: "GET", Route: "/api/secret-stores"},
+		{Method: "PATCH", Route: "/api/secret-stores/{secretStoreId}"},
+		{Method: "POST", Route: "/api/secret-stores"},
+	},
+	"SecretStores.Get": {
+		{Method: "GET", Route: "/api/secret-stores/{secretStoreId}"},
+	},
+	"SecretStores.List": {
+		{Method: "GET", Route: "/api/secret-stores"},
+	},
+	"SecretStores.NetworkStores": {
+		{Method: "GET", Route: "/api/networks/{networkId}/secret-stores"},
+	},
+	"SecretStores.ReplaceAuth": {
+		{Method: "PATCH", Route: "/api/secret-stores/{secretStoreId}"},
+	},
+	"SecretStores.RequireEnabled": {
+		{Method: "GET", Route: "/api/secret-stores"},
+	},
+	"SecretStores.SetEnabled": {
+		{Method: "PATCH", Route: "/api/secret-stores"},
+	},
+	"SecretStores.Test": {
+		{Method: "POST", Route: "/api/secret-store-tests"},
+	},
+	"SecretStores.TestFetch": {
+		{Method: "POST", Route: "/api/networks/{networkId}/secret-stores/{secretStoreId}"},
+	},
+	"SecretStores.TestSaved": {
+		{Method: "POST", Route: "/api/secret-stores/{secretStoreId}"},
+	},
+	"SecretStores.Update": {
+		{Method: "PATCH", Route: "/api/secret-stores/{secretStoreId}"},
 	},
 	"Snapshots.Collect": {
 		{Method: "GET", Route: "/api/collector-tasks/{taskId}"},

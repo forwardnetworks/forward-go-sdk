@@ -66,7 +66,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/forwardnetworks/forward-go-sdk/internal/domain/published"
+	"github.com/forwardnetworks/forward-go-sdk/v26/internal/domain/published"
 )
 
 // Exit statuses.

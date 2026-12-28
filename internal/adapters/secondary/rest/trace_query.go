@@ -2,7 +2,7 @@ package rest
 
 import (
 	"context"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // A typed path query for Trace.FacetsQuery: the GUI Search page's PathQuery (core/.../query/json/PathQuery.java at origin/master) with

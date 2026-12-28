@@ -1,7 +1,7 @@
 package rest
 
 import (
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // AuthMode is the principal this client acts as (ports.Session).

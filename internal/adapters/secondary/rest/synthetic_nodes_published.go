@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The encryptors, the connection routes and the whole-collection replacements of the synthetic devices, as Forward publishes

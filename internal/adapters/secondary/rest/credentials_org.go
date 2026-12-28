@@ -3,7 +3,7 @@ package rest
 import (
 	"context"
 	"errors"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"net/http"
 	"net/url"
 	"strings"
@@ -34,7 +34,7 @@ func orgHTTPCredentialPath(credentialID string) (string, error) {
 // that rule, this check must be relaxed too: a LOGIN credential (the default when Type is empty) needs a
 // username with no spaces, and an API_KEY one takes no username, login type or auto-associate.
 func checkOrgHTTPCredential(c ports.HTTPCredentialRequest) error {
-	if err := validateCredential(c.Type, c.Name, c.Password); err != nil {
+	if err := validateCredentialRequest(c.Name, c); err != nil {
 		return err
 	}
 	if c.Type == "" || c.Type == "LOGIN" {

@@ -1,14 +1,14 @@
 package forward
 
 import (
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 import (
 	"context"
 	"errors"
-	"github.com/forwardnetworks/forward-go-sdk/usecases"
+	"github.com/forwardnetworks/forward-go-sdk/v26/usecases"
 	"io"
 	"net/http"
 	"net/http/httptest"

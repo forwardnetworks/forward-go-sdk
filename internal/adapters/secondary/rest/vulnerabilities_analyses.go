@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The custom CVE analyses Forward publishes for 26.11 (vulnerability-analysis.yaml). Verified against Forward's published API

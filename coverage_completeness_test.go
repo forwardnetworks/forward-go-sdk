@@ -170,7 +170,7 @@ func analyzeServiceRequests(t *testing.T) serviceRequestGraph {
 	}
 	info := &types.Info{Uses: map[*ast.Ident]types.Object{}, Defs: map[*ast.Ident]types.Object{}}
 	config := types.Config{Importer: importer.ForCompiler(fset, "source", nil)}
-	pkg, err := config.Check("github.com/forwardnetworks/forward-go-sdk", fset, files, info)
+	pkg, err := config.Check("github.com/forwardnetworks/forward-go-sdk/v26", fset, files, info)
 	if err != nil {
 		t.Fatalf("type-check SDK package: %v", err)
 	}

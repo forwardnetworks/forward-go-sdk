@@ -13,6 +13,7 @@ DELETE /api/device-access-labels/{labelId} primary stable
 DELETE /api/endpoint-profiles/{profileId} primary stable
 DELETE /api/global-config/{property} primary stable
 DELETE /api/http-credentials/{credentialId} primary stable
+DELETE /api/integrations/dns/groups/{name} primary stable
 DELETE /api/integrations/infoblox/instances/{instanceId} primary stable
 DELETE /api/integrations/servicenow primary stable
 DELETE /api/integrations/servicenow-cmdb/configuration primary stable
@@ -54,6 +55,10 @@ DELETE /api/networks/{networkId}/l3-vpns/{l3VpnName} primary stable
 DELETE /api/networks/{networkId}/l3-vpns/{l3VpnName}/connections primary stable
 DELETE /api/networks/{networkId}/locations/{locationId} primary stable
 DELETE /api/networks/{networkId}/locations/{locationId}/clusters/{clusterName} primary stable
+DELETE /api/networks/{networkId}/map-directories/{directory} primary stable
+DELETE /api/networks/{networkId}/maps/{mapId} primary stable
+DELETE /api/networks/{networkId}/maps/{mapId}/link-appearance-rules/{ruleId} primary stable
+DELETE /api/networks/{networkId}/micro-segmentation-setups/{setupName} primary
 DELETE /api/networks/{networkId}/rapid7-sources/{sourceName} primary stable
 DELETE /api/networks/{networkId}/sase-setups/{name} primary stable
 DELETE /api/networks/{networkId}/scheduled-discoveries/{scheduledDiscoveryId} primary stable
@@ -66,12 +71,14 @@ DELETE /api/orgs/{orgId}/config/software_central primary stable
 DELETE /api/orgs/{orgId}/licenses primary stable
 DELETE /api/orgs/{orgId}/networks primary stable
 DELETE /api/orgs/{orgId}/networks/{networkId} primary stable
+DELETE /api/secret-stores/{secretStoreId} primary
 DELETE /api/snapshots/{snapshotId} primary stable
 DELETE /api/snapshots/{snapshotId}/aliases primary stable
 DELETE /api/snapshots/{snapshotId}/aliases/{name} primary stable
 DELETE /api/snapshots/{snapshotId}/checks primary stable
 DELETE /api/snapshots/{snapshotId}/checks/{checkId} primary stable
 DELETE /api/trusted-certificates/{name} primary stable
+DELETE /api/tsig-credentials/{credentialId} primary stable
 DELETE /api/users/current/nqe/changes primary stable
 DELETE /api/users/current/tokens/{tokenName} primary stable
 DELETE /api/users/{userId} primary stable
@@ -155,6 +162,9 @@ GET /api/global-config primary stable
 GET /api/global-config/{property} primary stable
 GET /api/http-credentials primary stable
 GET /api/http-credentials/{credentialId} primary stable
+GET /api/integrations/dns primary stable
+GET /api/integrations/dns/groups primary stable
+GET /api/integrations/dns/groups/{name} primary stable
 GET /api/integrations/infoblox primary stable
 GET /api/integrations/infoblox/instances primary stable
 GET /api/integrations/servicenow primary stable
@@ -291,7 +301,12 @@ GET /api/networks/{networkId}/locations/{locationId}/clusters/{clusterName} prim
 GET /api/networks/{networkId}/map-directories primary stable
 GET /api/networks/{networkId}/maps primary stable
 GET /api/networks/{networkId}/maps/{mapId} primary stable
+GET /api/networks/{networkId}/maps/{mapId}/link-appearance-rules primary stable
+GET /api/networks/{networkId}/maps/{mapId}/link-appearance-rules/{ruleId} primary stable
 GET /api/networks/{networkId}/maps/{mapId}/structures primary stable
+GET /api/networks/{networkId}/micro-segmentation-setups primary
+GET /api/networks/{networkId}/micro-segmentation-setups/{setupName} primary
+GET /api/networks/{networkId}/micro-segmentation-setups/{setupName}/discovered-workloads primary
 GET /api/networks/{networkId}/missing-devices primary stable
 GET /api/networks/{networkId}/nqe-executions/{executionKey} primary stable
 GET /api/networks/{networkId}/nqe-executions/{executionKey}/result primary stable
@@ -306,6 +321,7 @@ GET /api/networks/{networkId}/sase-setups/{name} primary stable
 GET /api/networks/{networkId}/scheduled-discoveries primary stable
 GET /api/networks/{networkId}/scheduled-discoveries/{scheduledDiscoveryId} primary stable
 GET /api/networks/{networkId}/scorecards primary stable
+GET /api/networks/{networkId}/secret-stores primary
 GET /api/networks/{networkId}/security-zones primary stable
 GET /api/networks/{networkId}/snapshotRetentionPolicy primary stable
 GET /api/networks/{networkId}/snapshots primary stable
@@ -340,6 +356,8 @@ GET /api/predefinedChecks primary stable
 GET /api/predict-oses primary stable
 GET /api/predict-oses/{vendorOs}/allowed-commands primary stable
 GET /api/public/csrf primary stable
+GET /api/secret-stores primary
+GET /api/secret-stores/{secretStoreId} primary
 GET /api/snapshot-processing-queue primary stable
 GET /api/snapshots/{snapshotId} primary stable
 GET /api/snapshots/{snapshotId}/aliases primary stable
@@ -363,6 +381,7 @@ GET /api/system-announcement primary stable
 GET /api/system/fdb/size primary stable
 GET /api/system/fdb/usage primary stable
 GET /api/trusted-certificates primary stable
+GET /api/tsig-credentials primary stable
 GET /api/users primary stable
 GET /api/users/current primary stable
 GET /api/users/current/nqe/changes primary stable
@@ -389,6 +408,7 @@ PATCH /api/decorators/{name} primary stable
 PATCH /api/device-access-labels/{labelId} primary stable
 PATCH /api/endpoint-profiles/{profileId} primary stable
 PATCH /api/http-credentials/{credentialId} primary stable
+PATCH /api/integrations/dns/groups/{name} primary stable
 PATCH /api/integrations/infoblox/instances/{instanceId} primary stable
 PATCH /api/integrations/servicenow primary stable
 PATCH /api/networks/{networkId} primary stable
@@ -429,6 +449,13 @@ PATCH /api/networks/{networkId}/link-overrides primary stable
 PATCH /api/networks/{networkId}/locations primary stable
 PATCH /api/networks/{networkId}/locations/{locationId} primary stable
 PATCH /api/networks/{networkId}/locations/{locationId}/clusters/{clusterName} primary stable
+PATCH /api/networks/{networkId}/map-directories/{directory} primary stable
+PATCH /api/networks/{networkId}/maps/{mapId} primary stable
+PATCH /api/networks/{networkId}/maps/{mapId}/devices primary stable
+PATCH /api/networks/{networkId}/maps/{mapId}/hidden-links primary stable
+PATCH /api/networks/{networkId}/maps/{mapId}/interface-settings primary stable
+PATCH /api/networks/{networkId}/maps/{mapId}/link-appearance-rules/{ruleId} primary stable
+PATCH /api/networks/{networkId}/micro-segmentation-setups/{setupName} primary
 PATCH /api/networks/{networkId}/performance/settings primary stable
 PATCH /api/networks/{networkId}/proxies/{proxyId} primary stable
 PATCH /api/networks/{networkId}/rapid7-sources/{sourceName} primary stable
@@ -438,9 +465,12 @@ PATCH /api/networks/{networkId}/tenable-sources/{sourceName} primary stable
 PATCH /api/networks/{networkId}/threat-exposure-definitions/{definitionId} primary stable
 PATCH /api/networks/{networkId}/vulnerability-scanners/{name} primary stable
 PATCH /api/networks/{networkId}/wan-circuits/{wanCircuitName} primary stable
+PATCH /api/secret-stores primary
+PATCH /api/secret-stores/{secretStoreId} primary
 PATCH /api/snapshots/{snapshotId} primary stable
 PATCH /api/snapshots/{snapshotId}/checks/{checkId} primary stable
 PATCH /api/system-managed-decorators/{name} primary stable
+PATCH /api/tsig-credentials/{credentialId} primary stable
 PATCH /api/users primary stable
 PATCH /api/users/{userId} primary stable
 PATCH /api/vulnerability-scanners/{name} primary stable
@@ -469,6 +499,9 @@ POST /api/diffs/{snapshotAId}/{snapshotBId}/impact-summary-assists primary stabl
 POST /api/endpoint-profiles primary stable
 POST /api/fwd-app-connection primary stable
 POST /api/http-credentials primary stable
+POST /api/integrations/dns primary stable
+POST /api/integrations/dns/groups primary stable
+POST /api/integrations/dns/groups/{name} primary stable
 POST /api/integrations/infoblox/instances primary stable
 POST /api/integrations/servicenow-cmdb primary stable
 POST /api/integrations/servicenow-cmdb/configuration primary stable
@@ -548,6 +581,11 @@ POST /api/networks/{networkId}/l3-vpns/{l3VpnName}/connections primary stable
 POST /api/networks/{networkId}/link-overrides primary stable
 POST /api/networks/{networkId}/locations primary stable
 POST /api/networks/{networkId}/locations/{locationId}/clusters primary stable
+POST /api/networks/{networkId}/maps primary stable
+POST /api/networks/{networkId}/maps/{mapId}/link-appearance-rules primary stable
+POST /api/networks/{networkId}/micro-segmentation-setup-tests primary
+POST /api/networks/{networkId}/micro-segmentation-setups primary
+POST /api/networks/{networkId}/micro-segmentation-setups/{setupName} primary
 POST /api/networks/{networkId}/nqe-executions primary stable
 POST /api/networks/{networkId}/paths-bulk primary stable
 POST /api/networks/{networkId}/paths-bulk-seq primary stable
@@ -562,6 +600,7 @@ POST /api/networks/{networkId}/sase-setups/{name} primary stable
 POST /api/networks/{networkId}/sase-setups/{name}/connectors primary stable
 POST /api/networks/{networkId}/sase-setups/{name}/connectors/{connectorId} primary stable
 POST /api/networks/{networkId}/scheduled-discoveries primary stable
+POST /api/networks/{networkId}/secret-stores/{secretStoreId} primary
 POST /api/networks/{networkId}/snapshotRetentionPolicy/trigger primary stable
 POST /api/networks/{networkId}/snapshots primary stable
 POST /api/networks/{networkId}/snmpCredentials primary stable
@@ -586,6 +625,9 @@ POST /api/nqe/summary-assists primary stable
 POST /api/orgs/current/collectors/resetPassword primary stable
 POST /api/orgs/{orgId}/licenses/{licenseId} primary stable
 POST /api/orgs/{orgId}/users primary stable
+POST /api/secret-store-tests primary
+POST /api/secret-stores primary
+POST /api/secret-stores/{secretStoreId} primary
 POST /api/snapshots/{snapshotId} primary stable
 POST /api/snapshots/{snapshotId}/checks primary stable
 POST /api/snapshots/{snapshotId}/checks/{checkId} primary stable
@@ -593,6 +635,7 @@ POST /api/snapshots/{snapshotId}/ientrychecks primary stable
 POST /api/snapshots/{snapshotId}/topology/overrides primary stable
 POST /api/system/fdb/gc primary stable
 POST /api/trusted-certificates primary stable
+POST /api/tsig-credentials primary stable
 POST /api/users primary stable
 POST /api/users/current/nqe/changes primary stable
 POST /api/users/current/password primary stable
@@ -633,6 +676,7 @@ PUT /api/networks/{networkId}/l3-vpns/{l3VpnName} primary stable
 PUT /api/networks/{networkId}/link-overrides primary stable
 PUT /api/networks/{networkId}/locations primary stable
 PUT /api/networks/{networkId}/locations/{locationId}/clusters primary stable
+PUT /api/networks/{networkId}/map-directories/{directory} primary stable
 PUT /api/networks/{networkId}/snapshotRetentionPolicy primary stable
 PUT /api/networks/{networkId}/vulnerabilities/{cveId}/analyses/{os} primary stable
 PUT /api/networks/{networkId}/wan-circuits primary stable

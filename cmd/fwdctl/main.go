@@ -17,7 +17,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	forward "github.com/forwardnetworks/forward-go-sdk"
+	forward "github.com/forwardnetworks/forward-go-sdk/v26"
 )
 
 // globalFlags are the root persistent flags, resolved once in PersistentPreRunE and handed

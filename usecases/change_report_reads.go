@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"net/http"
 	"runtime/debug"
 	"sort"
@@ -24,7 +24,7 @@ const changeReportSDKName = "forward-go-sdk"
 func changeReportSDKVersion() string {
 	if info, ok := debug.ReadBuildInfo(); ok {
 		for _, dep := range info.Deps {
-			if dep.Path == "github.com/forwardnetworks/forward-go-sdk" && dep.Version != "" && dep.Version != "(devel)" {
+			if dep.Path == "github.com/forwardnetworks/forward-go-sdk/v26" && dep.Version != "" && dep.Version != "(devel)" {
 				return dep.Version
 			}
 		}

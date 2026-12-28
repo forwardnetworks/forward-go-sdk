@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The bulk add and the bulk deletes of classic devices Forward publishes for 26.11 (classic-devices.yaml). Verified against

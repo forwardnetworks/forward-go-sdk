@@ -3,7 +3,7 @@ package rest
 import (
 	"context"
 	"errors"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"net/http"
 	"net/url"
 	"strings"
@@ -18,14 +18,21 @@ import (
 // stable 67e89c87124. Reads only; dashboard and scorecard writes are not wrapped.
 type Dashboards service
 
-func (s *Dashboards) path(networkID, dashboardID, tail string) (string, error) {
+// listPath is the collection route, which List and Create use.
+func (s *Dashboards) listPath(networkID string) (string, error) {
 	path, err := networkPath(networkID)
 	if err != nil {
 		return "", err
 	}
-	path += "/dashboards"
-	if dashboardID == "" {
-		return path, nil
+	return path + "/dashboards", nil
+}
+
+// path is one dashboard's route. An empty or blank id is refused: answering the collection route for an empty id would make a Get read the
+// whole list, and DisplaySettings drop its tail.
+func (s *Dashboards) path(networkID, dashboardID, tail string) (string, error) {
+	path, err := s.listPath(networkID)
+	if err != nil {
+		return "", err
 	}
 	if dashboardID = strings.TrimSpace(dashboardID); dashboardID == "" {
 		return "", errors.New("forward: dashboard ID is required")
@@ -39,7 +46,7 @@ func (s *Dashboards) List(ctx context.Context, networkID string) ([]ports.Dashbo
 	if err := (*service)(s).failClosed(); err != nil {
 		return nil, nil, err
 	}
-	path, err := s.path(networkID, "", "")
+	path, err := s.listPath(networkID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -54,7 +61,7 @@ func (s *Dashboards) Defaults(ctx context.Context, networkID string) ([]ports.Da
 	if err := (*service)(s).failClosed(); err != nil {
 		return nil, nil, err
 	}
-	path, err := s.path(networkID, "", "")
+	path, err := s.listPath(networkID)
 	if err != nil {
 		return nil, nil, err
 	}

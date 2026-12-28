@@ -553,6 +553,73 @@ type CustomCommandGroups interface {
 	Validate(ctx context.Context, networkID string, deviceConnTypes []string, commands []string) ([]UnsupportedCustomCommand, *Response, error)
 }
 
+// SecretStores is the SecretStores API family: what Client.SecretStores sends. A method may be added in any release; a type that
+// implements this port to fake it should embed the interface.
+//
+// An org's secret stores (HashiCorp Vault KV2; OpenBao speaks the same API) hold the secrets a credential refers to with a SecretRef.
+// Preview, 26.12 and later: appserver SecretStoreController, read at Forward source 062a33c; the 26.11 builds answer
+// ErrEndpointNotServed. Secrets in a request are write-only: Forward answers with secret ids, never values.
+type SecretStores interface {
+	// List returns the org's stores and the HashiCorp type's switch. withUsage adds the networks whose credentials refer to each store.
+	List(ctx context.Context, withUsage bool) (*SecretStoreList, *Response, error)
+	// Get returns one store. An unknown id answers 404.
+	Get(ctx context.Context, id string, withUsage bool) (*SecretStore, *Response, error)
+	// SetEnabled switches the whole HashiCorp type on or off, leaving each store's own switch alone.
+	SetEnabled(ctx context.Context, enabled bool) (*Response, error)
+	// Create saves a store. Exactly one of AllowedForAllNetworks and AllowedForNetworkIDs is set.
+	Create(ctx context.Context, input NewSecretStore) (*SecretStore, *Response, error)
+	// Update changes part of a saved store; see SecretStorePatch for how Auth applies.
+	Update(ctx context.Context, id string, patch SecretStorePatch) (*SecretStore, *Response, error)
+	// Delete removes a store; credentials that refer to it stop resolving.
+	Delete(ctx context.Context, id string) (*Response, error)
+	// Test starts a connectivity test of an unsaved store from every collector, or the listed ones.
+	Test(ctx context.Context, input SecretStoreConnectivityTest) (*SecretStoreTestResponse, *Response, error)
+	// TestSaved starts a connectivity test of a saved store. A non-nil patch tests with those unsaved edits and records nothing.
+	TestSaved(ctx context.Context, id string, patch *SecretStorePatch) (*SecretStoreTestResponse, *Response, error)
+	// NetworkStores returns the stores a network's credentials can refer to.
+	NetworkStores(ctx context.Context, networkID string) ([]NetworkSecretStore, *Response, error)
+	// TestFetch reads one secret through a store from the network's collector and reports whether it was fetched. A failed fetch is a
+	// result (Error set), not an error.
+	TestFetch(ctx context.Context, networkID, id string, input SecretFetchTest) (*SecretFetchResult, *Response, error)
+}
+
+// MicroSegmentation is the MicroSegmentation API family: what Client.MicroSegmentation sends. A method may be added in any release; a
+// type that implements this port to fake it should embed the interface.
+//
+// Micro-segmentation setups collect workloads from a micro-segmentation product, today Illumio (type=ILLUMIO). Preview, 26.12 and
+// later: appserver MicroSegmentationSetupController, read at Forward source f67e2575; a build without it answers
+// ErrEndpointNotServed. Reads need VIEW_COLLECTION_SOURCES; the Illumio writes, tests and discovery need the org property
+// ILLUMIO_MICRO_SEGMENTATION (so a build or org without it refuses them).
+type MicroSegmentation interface {
+	// List returns the network's setups, each with its discovered-workload count.
+	List(ctx context.Context, networkID string) ([]MicroSegmentationSetup, *Response, error)
+	// Get returns one setup. An unknown name answers 404.
+	Get(ctx context.Context, networkID, name string) (*MicroSegmentationSetup, *Response, error)
+	// CreateIllumio adds an Illumio setup (EDIT_COLLECTION_SOURCES). Forward refuses a duplicate name (ignoring case), a
+	// non-https PCE URL and a missing field with 400. Creation saves the setup untested, so call TestIllumio first.
+	CreateIllumio(ctx context.Context, networkID string, input NewIllumioSetup) (*MicroSegmentationSetup, *Response, error)
+	// UpdateIllumio changes a setup (EDIT_COLLECTION_SOURCES); see IllumioSetupPatch for what Forward clears. A name change that
+	// differs only in letter case is stored in place.
+	UpdateIllumio(ctx context.Context, networkID, name string, patch IllumioSetupPatch) (*MicroSegmentationSetup, *Response, error)
+	// Delete removes a setup (DELETE_COLLECTION_SOURCES). An unknown name answers 404 (read it with IsGone).
+	Delete(ctx context.Context, networkID, name string) (*Response, error)
+	// TestIllumio tests a connection that is not saved (TEST_COLLECTION_SOURCES; 204 when it connects). The outcome of a failed
+	// test comes back as the error. Nothing is saved.
+	TestIllumio(ctx context.Context, networkID string, test IllumioConnectivityTest) (*Response, error)
+	// TestIllumioSetup tests a saved setup, with patch applied to a copy when it is not nil (204). Nothing is saved.
+	TestIllumioSetup(ctx context.Context, networkID, name string, patch *IllumioSetupPatch) (*Response, error)
+	// DiscoverIllumio queues a workload discovery on the setup's collector (EDIT_COLLECTION_SOURCES; 202) and returns the
+	// collector task id. Read the outcome with DiscoveryStatus, then DiscoveredWorkloads.
+	DiscoverIllumio(ctx context.Context, networkID, name string) (string, *Response, error)
+	// CancelIllumioDiscovery cancels a queued or running discovery (204).
+	CancelIllumioDiscovery(ctx context.Context, networkID, name string) (*Response, error)
+	// DiscoveryStatus returns the state of the setup's latest discovery since the app server started (state NONE when none).
+	DiscoveryStatus(ctx context.Context, networkID, name string) (*MicroSegmentationDiscoveryStatus, *Response, error)
+	// DiscoveredWorkloads returns one page of the workloads the latest discovery saved. A nil offset or limit sends nothing, so
+	// Forward applies its own (offset 0 and its default page size); search filters by text.
+	DiscoveredWorkloads(ctx context.Context, networkID, name, search string, offset, limit *int) (*DiscoveredWorkloadPage, *Response, error)
+}
+
 // CloudManagedSetups is the CloudManagedSetups API family: what Client.CloudManagedSetups sends. A method may be added in any release; a type that implements this
 // port to fake it should embed the interface.
 type CloudManagedSetups interface {
@@ -3225,6 +3292,64 @@ type NetworkMaps interface {
 	// CREATION stage). Map devices the snapshot lacks are left out. An empty snapshot ID leaves the choice to the appserver, which picks as
 	// Snapshot describes.
 	Structures(ctx context.Context, networkID string, mapID string, snapshotID string) ([]NetworkMapStructure, *Response, error)
+
+	// Create adds a map (POST .../maps[?directory=]; EDIT_NETWORK_MAPS) and returns its summary row (201): id, name, pinned, attribution, not
+	// the whole map. An empty directory sends no parameter and the map goes to the root. A name the network already has (case-insensitive) and
+	// a directory that does not exist are 400, so a second identical Create is refused, not duplicated. Device settings, interface settings,
+	// link appearance rules and hidden links cannot be set here: use Update and the Edit* methods afterwards.
+	Create(ctx context.Context, networkID string, directory string, newMap NewNetworkMap) (*NetworkMapInfo, *Response, error)
+
+	// Update changes a map (PATCH .../maps/{mapId}; 204, no body): a field left nil in the patch is not sent and stays as it was. A rename onto
+	// another map's name is 400, an unknown map 404. See NetworkMapPatch for what replaces a whole list.
+	Update(ctx context.Context, networkID string, mapID string, patch NetworkMapPatch) (*Response, error)
+
+	// Delete removes a map and takes it out of its directory (DELETE .../maps/{mapId}; 204). A map already gone is a 404 error, which the caller
+	// can read with IsGone; nothing in the reply holds the map, so read it with Get first to keep an undo. A re-created map has a new id.
+	Delete(ctx context.Context, networkID string, mapID string) (*Response, error)
+
+	// EditDevices puts devices on a map and takes devices off it (PATCH .../maps/{mapId}/devices; 204; experimental; needs a snapshot that has
+	// passed CREATION). An empty snapshot ID leaves the choice to the appserver (the latest such snapshot, or 409 when there is none). A device to
+	// add that the snapshot lacks is 400.
+	EditDevices(ctx context.Context, networkID string, mapID string, snapshotID string, patch NetworkMapDevicePatch) (*Response, error)
+
+	// EditInterfaceSettings sets and clears per-interface display settings (PATCH .../maps/{mapId}/interface-settings; 204; experimental; needs
+	// a snapshot as EditDevices does). An interface the snapshot lacks is 400.
+	EditInterfaceSettings(ctx context.Context, networkID string, mapID string, snapshotID string, patch NetworkMapInterfaceSettingsPatch) (*Response, error)
+
+	// EditHiddenLinks hides and shows links (PATCH .../maps/{mapId}/hidden-links; 204; not in the published API; needs a snapshot as EditDevices
+	// does). A link to hide whose ports the snapshot lacks is 400.
+	EditHiddenLinks(ctx context.Context, networkID string, mapID string, snapshotID string, patch NetworkMapHiddenLinksPatch) (*Response, error)
+
+	// LinkAppearanceRules lists a map's link appearance rules in the order they apply (GET .../maps/{mapId}/link-appearance-rules; experimental).
+	LinkAppearanceRules(ctx context.Context, networkID string, mapID string) ([]LinkAppearanceRule, *Response, error)
+
+	// LinkAppearanceRule returns one rule (GET .../link-appearance-rules/{ruleId}; experimental). An unknown rule is a 404.
+	LinkAppearanceRule(ctx context.Context, networkID string, mapID string, ruleID string) (*LinkAppearanceRule, *Response, error)
+
+	// AddLinkAppearanceRule appends a rule (POST .../link-appearance-rules; EDIT_NETWORK_MAPS; 201 with the rule and its new id). A BGP selector
+	// is refused (400) where the organization has not enabled BGP in maps.
+	AddLinkAppearanceRule(ctx context.Context, networkID string, mapID string, rule LinkAppearanceRuleDef) (*LinkAppearanceRule, *Response, error)
+
+	// EditLinkAppearanceRule changes one rule and keeps its id (PATCH .../link-appearance-rules/{ruleId}; 204). The selector keeps its type, and
+	// Position moves the rule in the list (0-based; past the end is last). An unknown rule is 404.
+	EditLinkAppearanceRule(ctx context.Context, networkID string, mapID string, ruleID string, patch LinkAppearanceRulePatch) (*Response, error)
+
+	// DeleteLinkAppearanceRule removes one rule (DELETE .../link-appearance-rules/{ruleId}; 204). An unknown rule is a 404 error. Adding the
+	// rule back gives it a new id and puts it last: move it with EditLinkAppearanceRule.
+	DeleteLinkAppearanceRule(ctx context.Context, networkID string, mapID string, ruleID string) (*Response, error)
+
+	// CreateDirectory adds a map directory, such as "/prod/core" (PUT .../map-directories/{path}; 204; EDIT_NETWORK_MAPS; on 26.11.2 also the
+	// organization property NETWORK_MAP_DIRECTORIES). One that exists already is a silent success, and the root "/" is 400.
+	CreateDirectory(ctx context.Context, networkID string, path string) (*Response, error)
+
+	// EditDirectory renames or moves a directory and moves maps into it (PATCH .../map-directories/{path}; 204). An unknown directory is 404, a
+	// target path that exists is 400, and the root cannot be moved or renamed.
+	EditDirectory(ctx context.Context, networkID string, path string, patch NetworkMapDirectoryPatch) (*Response, error)
+
+	// DeleteDirectory removes a directory (DELETE .../map-directories/{path}[?deleteMaps=true]; 204). Without deleteMaps a directory that holds
+	// maps or subdirectories is 400, and with it the maps are deleted too (a directory with subdirectories is still 400). The root is 400 and an
+	// unknown directory 404.
+	DeleteDirectory(ctx context.Context, networkID string, path string, deleteMaps bool) (*Response, error)
 }
 
 // Routing is the Routing API family: what Client.Routing sends. A method may be added in any release; a type that implements this
@@ -4401,4 +4526,45 @@ type CollectionSchedules interface {
 	// body to match, which this does by construction, and answers 400 for a
 	// duplicate of another schedule.
 	Replace(ctx context.Context, networkID string, scheduleID string, definition CollectionScheduleDefinition) (*Response, error)
+}
+
+// DNS is the DNS zone transfer API family: what Client.DNS sends. A method may be added in any release; a type that implements this
+// port to fake it should embed the interface.
+//
+// TSIG credentials, DNS groups, their transfer results and the integration switch. Preview: appserver DnsSettingsController as of
+// Forward source 72043a020107; a build without it answers ErrEndpointNotServed. Every call is org-wide and needs the org operation
+// MANAGE_DNS_SERVICE, so a caller without it gets the typed 403. testConnectivity is not covered.
+type DNS interface {
+	// ListTSIGCredentials returns every TSIG credential. Forward never returns a key, only the id of the stored secret.
+	ListTSIGCredentials(ctx context.Context) ([]TSIGCredential, *Response, error)
+	// CreateTSIGCredential stores a credential (201). The key is never echoed.
+	CreateTSIGCredential(ctx context.Context, input NewTSIGCredential) (*TSIGCredential, *Response, error)
+	// UpdateTSIGCredential changes the named fields of a credential and returns it.
+	UpdateTSIGCredential(ctx context.Context, id string, patch TSIGCredentialPatch) (*TSIGCredential, *Response, error)
+	// DeleteTSIGCredential removes a credential. Forward refuses one a group still uses.
+	DeleteTSIGCredential(ctx context.Context, id string) (*Response, error)
+
+	// ListGroups returns every DNS group.
+	ListGroups(ctx context.Context) ([]DNSGroup, *Response, error)
+	// ListGroupsWithResults returns every group with the latest transfer result of each of its zones (?with=transferResults).
+	ListGroupsWithResults(ctx context.Context) ([]DNSGroupWithResults, *Response, error)
+	// GetGroup returns one group; an unknown name answers 404.
+	GetGroup(ctx context.Context, name string) (*DNSGroup, *Response, error)
+	// CreateGroup adds a group (201) and returns it. A duplicate name (ignoring case) is refused with 400.
+	CreateGroup(ctx context.Context, input NewDNSGroup) (*DNSGroup, *Response, error)
+	// UpdateGroup changes a group (204).
+	UpdateGroup(ctx context.Context, name string, patch DNSGroupPatch) (*Response, error)
+	// DeleteGroup removes a group (204).
+	DeleteGroup(ctx context.Context, name string) (*Response, error)
+	// TransferZone queues a transfer of one zone of the group (action=transfer) and returns when it is queued, not when it is done:
+	// read the outcome with ListGroupsWithResults. A transfer already running for the zone is refused with 400; that error
+	// matches ErrZoneTransferInProgress.
+	TransferZone(ctx context.Context, name, zone string) (*Response, error)
+
+	// Configuration returns the integration's switch and its group counts.
+	Configuration(ctx context.Context) (*DNSConfiguration, *Response, error)
+	// Enable turns the integration on (action=enable, 204).
+	Enable(ctx context.Context) (*Response, error)
+	// Disable turns the integration off (action=disable, 204).
+	Disable(ctx context.Context) (*Response, error)
 }

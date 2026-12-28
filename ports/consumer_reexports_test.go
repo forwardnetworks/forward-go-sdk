@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // An adapter of a consumer imports ports and nothing else, so each domain name it needs must come through ports as the SAME

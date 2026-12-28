@@ -142,6 +142,12 @@ type StoredCLICredential struct {
 	PrivilegeLevel           *int32 `json:"privilegeLevel,omitempty"`
 	AutoAssociate            *bool  `json:"autoAssociate,omitempty"`
 	Attribution
+
+	// PasswordRef and SSHKeyRef say where the password or the SSH key lives when it was given as a store reference (26.12 and later);
+	// Forward then returns no password id. SSHCert is the key's certificate.
+	PasswordRef *SecretRef `json:"-"`
+	SSHKeyRef   *SecretRef `json:"-"`
+	SSHCert     string     `json:"-"`
 }
 
 // StoredHTTPCredential is an HTTP credential as a bulk create returns it (the published StoredHttpCredential schema).
@@ -155,6 +161,10 @@ type StoredHTTPCredential struct {
 	LoginType     string `json:"loginType,omitempty"`
 	AutoAssociate *bool  `json:"autoAssociate,omitempty"`
 	Attribution
+
+	// PasswordRef says where the password lives when it was given as a store reference (26.12 and later); Forward then returns no
+	// password id.
+	PasswordRef *SecretRef `json:"-"`
 }
 
 // NewClassicDevice is one classic device of a bulk add (the published NewClassicDevice schema). Name and Host are required.

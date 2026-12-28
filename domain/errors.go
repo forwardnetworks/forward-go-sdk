@@ -70,6 +70,9 @@ const (
 	// which every 401 does, but IsErrorKind(err, ErrorKindAuthentication) is false for it. Never retried: a 401 is not.
 	ErrorKindAccountLocked                     ErrorKind = "account-locked"
 	ErrorKindTrustedCertificateApplyInProgress ErrorKind = "trusted-certificate-apply-in-progress"
+	// ErrorKindZoneTransferInProgress is the 400 DNS.TransferZone gets when a transfer of that zone is already queued or running
+	// (DnsTaskService: "Zone transfer for '<zone>' is already in progress"). The transfer is not queued twice; wait for the running one.
+	ErrorKindZoneTransferInProgress ErrorKind = "zone-transfer-in-progress"
 	// ErrorKindUnknownOrgProperty is the appserver refusing an org property
 	// NAME its OrgProperty enum does not define (Spring's 400 "No enum constant
 	// com.forwardnetworks.cv.config.OrgProperty.X"). Property sets are
@@ -118,6 +121,7 @@ var (
 	ErrNetworkNotFound                   = errors.New("forward: network not found")
 	ErrAuthentication                    = errors.New("forward: authentication failed")
 	ErrTrustedCertificateApplyInProgress = errors.New("forward: trusted certificate apply already in progress for every supported collector")
+	ErrZoneTransferInProgress            = errors.New("forward: a transfer of that DNS zone is already in progress")
 	ErrUnknownOrgProperty                = errors.New("forward: organization property not defined by this appserver")
 	ErrUnknownNetworkProperty            = errors.New("forward: network property not defined by this appserver")
 	ErrOrgNotAccessible                  = errors.New("forward: the organization is not accessible to this user")
@@ -155,6 +159,12 @@ func (e *UnavailableError) Unwrap() error {
 // by collection orchestrators. It performs no string matching at the call site.
 func IsCollectionAlreadyInProgress(err error) bool {
 	return errors.Is(err, ErrCollectionAlreadyInProgress)
+}
+
+// IsZoneTransferInProgress reports whether err is the 400 DNS.TransferZone gets for a zone whose transfer is already queued or
+// running. The transfer already underway will finish; do not queue another.
+func IsZoneTransferInProgress(err error) bool {
+	return errors.Is(err, ErrZoneTransferInProgress)
 }
 
 // IsTrustedCertificateApplyInProgress reports whether err is the 409 Forward

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 // The bulk location writes and the single-cluster read Forward publishes for 26.11 (network-locations.yaml). Verified against

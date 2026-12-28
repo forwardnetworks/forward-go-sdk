@@ -3,7 +3,7 @@ package rest
 import (
 	"context"
 	"errors"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 	"net/http"
 	"net/url"
 	"strings"
@@ -64,7 +64,7 @@ func (s *Credentials) CreateCLI(ctx context.Context, networkID string, credentia
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := validateCredential(credential.Type, credential.Name, credential.Password); err != nil {
+	if err := validateCredentialRequest(credential.Name, credential); err != nil {
 		return nil, nil, err
 	}
 	req, err := s.client.newJSONRequest(ctx, http.MethodPost, path, credential)
@@ -101,6 +101,9 @@ func (s *Credentials) UpdateCLI(ctx context.Context, networkID, credentialID str
 	}
 	path, err := credentialPath(networkID, "cli-credentials", credentialID)
 	if err != nil {
+		return nil, nil, err
+	}
+	if err := patch.Validate(); err != nil {
 		return nil, nil, err
 	}
 	req, err := s.client.newJSONRequest(ctx, http.MethodPatch, path, patch)
@@ -144,7 +147,7 @@ func (s *Credentials) CreateHTTP(ctx context.Context, networkID string, credenti
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := validateCredential(credential.Type, credential.Name, credential.Password); err != nil {
+	if err := validateCredentialRequest(credential.Name, credential); err != nil {
 		return nil, nil, err
 	}
 	req, err := s.client.newJSONRequest(ctx, http.MethodPost, path, credential)
@@ -179,6 +182,9 @@ func (s *Credentials) UpdateHTTP(ctx context.Context, networkID, credentialID st
 	}
 	path, err := credentialPath(networkID, "http-credentials", credentialID)
 	if err != nil {
+		return nil, err
+	}
+	if err := patch.Validate(); err != nil {
 		return nil, err
 	}
 	req, err := s.client.newJSONRequest(ctx, http.MethodPatch, path, patch)
@@ -370,10 +376,13 @@ func credentialPath(networkID, kind, credentialID string) (string, error) {
 // because the server enforces them -- name cannot be empty, and password is
 // required for every type except SSH_KEY, which this request shape does not
 // carry.
-func validateCredential(kind, name, password string) error {
-	_ = kind
-	if strings.TrimSpace(name) == "" || password == "" {
+// credentialRequest is a CLI or HTTP create body, which checks its own secrets (a string or a store reference).
+type credentialRequest interface{ Validate() error }
+
+// validateCredentialRequest refuses a missing name, then whatever the request refuses about its password and keys.
+func validateCredentialRequest(name string, request credentialRequest) error {
+	if strings.TrimSpace(name) == "" {
 		return errors.New("forward: credential name and password are required")
 	}
-	return nil
+	return request.Validate()
 }

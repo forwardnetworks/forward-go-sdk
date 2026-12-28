@@ -3,7 +3,7 @@ package published_test
 import (
 	"testing"
 
-	"github.com/forwardnetworks/forward-go-sdk/internal/domain/published"
+	"github.com/forwardnetworks/forward-go-sdk/v26/internal/domain/published"
 )
 
 // The root package's tests and the generator in tools/publishedapi are written against these exact signatures, before

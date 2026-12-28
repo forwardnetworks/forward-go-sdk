@@ -1,8 +1,8 @@
 package forward
 
 import (
-	"github.com/forwardnetworks/forward-go-sdk/domain"
-	"github.com/forwardnetworks/forward-go-sdk/ports"
+	"github.com/forwardnetworks/forward-go-sdk/v26/domain"
+	"github.com/forwardnetworks/forward-go-sdk/v26/ports"
 )
 
 import (
@@ -90,5 +90,32 @@ func TestSupportsPredictCommands(t *testing.T) {
 		if domain.SupportsPredictCommands(os) {
 			t.Errorf("%q supported", os)
 		}
+	}
+}
+
+// Forward's ScopedSecurityRule record sends `id` beside scopeId, rulebaseId and rank (1.0.0-261118 and 26.12; ScopedSecurityRuleTest.java
+// pins the shape), and the 26.11.2-01 build sends it inside the definition. A rule read from either must give its id, because an
+// approver has to see which rule a remove takes away.
+func TestScopedSecurityRuleKeepsItsID(t *testing.T) {
+	t.Parallel()
+	for name, tc := range map[string]struct{ in, want string }{
+		"top-level id (primary, 26.12)":  {`{"scopeId":"LOCAL","rulebaseId":"PRIMARY","id":"myId","rank":1,"definition":{"name":"n","description":"d"},"createdAt":"2024-01-01T00:00:00Z","hitCount":42}`, "myId"},
+		"id in the definition (26.11.2)": {`{"scopeId":"LOCAL","rulebaseId":"PRIMARY","rank":1,"definition":{"name":"n","id":"inDef","description":"d"}}`, "inDef"},
+		"no id":                          {`{"scopeId":"LOCAL","rulebaseId":"PRIMARY","rank":1,"definition":{"name":"n"}}`, ""},
+	} {
+		var r domain.ScopedSecurityRule
+		if err := json.Unmarshal([]byte(tc.in), &r); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if got := r.RuleID(); got != tc.want {
+			t.Errorf("%s: RuleID = %q, want %q (%+v)", name, got, tc.want, r)
+		}
+	}
+	var r domain.ScopedSecurityRule
+	if err := json.Unmarshal([]byte(`{"id":"myId","rank":2,"hitCount":42}`), &r); err != nil {
+		t.Fatal(err)
+	}
+	if r.ID != "myId" || r.Rank != 2 || r.HitCount == nil || *r.HitCount != 42 {
+		t.Errorf("top-level fields = %+v", r)
 	}
 }
