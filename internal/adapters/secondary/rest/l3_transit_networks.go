@@ -269,7 +269,7 @@ func (s *SyntheticNodes) BackdateL3TransitNetworks(ctx context.Context, networkI
 	if err != nil {
 		return nil, err
 	}
-	return backdate(ctx, s.client, path, "action", snapshotID, "SyntheticNodes.BackdateL3TransitNetworks")
+	return backdate(ctx, s.client, path, snapshotID, "SyntheticNodes.BackdateL3TransitNetworks", "action")
 }
 
 // ComputeL3TransitQuery is a dry run of a query for an L3 transit network. Preview.

@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"time"
@@ -70,8 +71,9 @@ type DeploymentArtifact struct {
 }
 
 // DeploymentArtifactVersion is one downloadable file. UploadedAt is epoch
-// milliseconds exactly as the server sends it (a JSON number); use
-// UploadedTime for a time.Time.
+// milliseconds whatever the build sends: builds before fwd dd27035e541c send a
+// JSON number, later ones ISO-8601 text such as "2022-06-20T06:49:15Z"
+// (DeploymentArtifactVersionTest). Use UploadedTime for a time.Time.
 type DeploymentArtifactVersion struct {
 	ID             Identifier                 `json:"id"`
 	BaseVersion    string                     `json:"baseVersion,omitempty"`
@@ -83,6 +85,26 @@ type DeploymentArtifactVersion struct {
 	SHA256         string                     `json:"sha256"`
 	UploadedBy     string                     `json:"uploadedBy"`
 	UploadedAt     int64                      `json:"uploadedAt"`
+}
+
+// UnmarshalJSON accepts uploadedAt in either form. A stamp that cannot be read
+// is left 0 (unknown) rather than returned as an error, which would lose the
+// whole artifact list for one display field.
+func (v *DeploymentArtifactVersion) UnmarshalJSON(data []byte) error {
+	type plain DeploymentArtifactVersion
+	wire := struct {
+		*plain
+		UploadedAt json.RawMessage `json:"uploadedAt"`
+	}{plain: (*plain)(v)}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	millis, err := decodeEpochMillisOrInstant(wire.UploadedAt)
+	if err != nil {
+		millis = 0
+	}
+	v.UploadedAt = millis
+	return nil
 }
 
 // UploadedTime converts the epoch-millisecond upload stamp to a time.Time. A

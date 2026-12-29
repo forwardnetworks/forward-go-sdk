@@ -26,15 +26,15 @@ import (
 )
 
 // updateWireGolden records the requests of symbols added since the hexagonal split (the v0.9 hexagonal split) in
-// testdata/wire_golden_added.txt. testdata/wire_golden.txt was recorded at v0.8.59 and is pinned by hash: it is never rewritten,
+// testdata/wire_golden_added.txt. testdata/wire_golden.txt was recorded at v0.8.59 and is pinned by hash: a change to it needs a new pin,
 // and an update refuses if a recorded symbol's requests changed.
 var updateWireGolden = flag.Bool("update-wire-golden", false, "record symbols added since the split in testdata/wire_golden_added.txt")
 
 const wireGoldenPath = "testdata/wire_golden.txt"
 
-// wireGoldenSHA256 pins the frozen golden recorded at v0.8.59. A change to what any v0.8.59 symbol sends must come with a new
+// wireGoldenSHA256 pins the frozen golden recorded at v0.8.59 (re-pinned once: the synthetic and WAN backdates also send action=backdate, #39). A change to what any v0.8.59 symbol sends must come with a new
 // golden and a new pin in the same reviewed commit; additions go in testdata/wire_golden_added.txt instead, which is not pinned.
-const wireGoldenSHA256 = "228a5a4b11c849e265a0e1511dc0caf0aab01fefa35a51d313ab57ca9d03963a"
+const wireGoldenSHA256 = "238174429cca72aaabbf609b622aaf95b158156dab9464a896129daa682f4238"
 
 // TestWireGolden is the differential oracle for the hexagonal split (the v0.9 hexagonal split): every manifest symbol, called with the same
 // synthesised arguments TestCoverageManifestRoutesMatchTheWire uses, must send exactly the requests it sent at the reference commit:

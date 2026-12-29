@@ -849,7 +849,7 @@ type SyntheticNodes interface {
 
 	// Backdate applies the network's CURRENT configuration of this kind of synthetic device from snapshotID onward and INVALIDATES every
 	// snapshot from that one on, so they reprocess and their answers are unavailable until they finish -- the Forward UI's "backdate". POST
-	// ?op=backdate&snapshotId= on the kind's collection route, or the internet node's own route (e.g. InternetNodeService.backdateTo:
+	// ?action=backdate&op=backdate&snapshotId= on the kind's collection route, or the internet node's own route (e.g. InternetNodeService.backdateTo:
 	// repo.backdateTo, then invalidateAffectedSnapshots from the snapshot's creation instant with no end). Needs MANAGE_COLLECTION_SOURCES and
 	// INVALIDATE_SNAPSHOTS. Marked SyntheticNodes.Backdate<Kind> so a hook can recognise it as destructive. Preview: not in the published spec.
 	Backdate(ctx context.Context, networkID string, kind SyntheticNodeKind, snapshotID string) (*Response, error)
@@ -4272,7 +4272,7 @@ type WanCircuits interface {
 	// Backdate applies the network's CURRENT WAN circuits from snapshotID onward
 	// and INVALIDATES every snapshot from that one on, so they reprocess and their
 	// answers are unavailable until they finish. POST
-	// .../wan-circuits?op=backdate&snapshotId= (WanCircuitService.backdateTo:
+	// .../wan-circuits?action=backdate&op=backdate&snapshotId= (WanCircuitService.backdateTo:
 	// repo.backdateTo, then invalidateAffectedSnapshots from the snapshot's
 	// creation instant with no end). Needs MANAGE_COLLECTION_SOURCES and
 	// INVALIDATE_SNAPSHOTS. Preview: not in the published spec.

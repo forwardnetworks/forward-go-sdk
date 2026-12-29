@@ -3430,10 +3430,10 @@ mode="service" GET /api/deployment-artifacts?type=VMWARE_HYPERVISOR auth="Basic 
 mode="browser" GET /api/deployment-artifacts?type=VMWARE_HYPERVISOR auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="none" GET /api/deployment-artifacts?type=VMWARE_HYPERVISOR auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 == SyntheticNodes.Backdate
-mode="" POST /api/networks/v1/l3-vpns?op=backdate&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
-mode="service" POST /api/networks/v1/l3-vpns?op=backdate&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="" POST /api/networks/v1/l3-vpns?action=backdate&op=backdate&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" POST /api/networks/v1/l3-vpns?action=backdate&op=backdate&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
-mode="none" POST /api/networks/v1/l3-vpns?op=backdate&snapshotId=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/l3-vpns?action=backdate&op=backdate&snapshotId=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 == SyntheticNodes.CompatibleQueries
 mode="" GET /api/synthetic-device-queries?networkId=v1&type=L3VPN auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="service" GET /api/synthetic-device-queries?networkId=v1&type=L3VPN auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
@@ -3835,10 +3835,10 @@ mode="service" GET /api/networks/v1/device-vulnerabilities?age=YEAR&severity=HIG
 mode="browser" GET /api/networks/v1/device-vulnerabilities?age=YEAR&severity=HIGH auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="none" GET /api/networks/v1/device-vulnerabilities?age=YEAR&severity=HIGH auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 == WanCircuits.Backdate
-mode="" POST /api/networks/v1/wan-circuits?op=backdate&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
-mode="service" POST /api/networks/v1/wan-circuits?op=backdate&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="" POST /api/networks/v1/wan-circuits?action=backdate&op=backdate&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="service" POST /api/networks/v1/wan-circuits?action=backdate&op=backdate&snapshotId=v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="browser" GET /api/public/csrf auth="" cookies="SESSION=v1;XSRF-TOKEN=v1" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
-mode="none" POST /api/networks/v1/wan-circuits?op=backdate&snapshotId=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
+mode="none" POST /api/networks/v1/wan-circuits?action=backdate&op=backdate&snapshotId=v1 auth="" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 == WanCircuits.Delete
 mode="" DELETE /api/networks/v1/wan-circuits/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""
 mode="service" DELETE /api/networks/v1/wan-circuits/v1 auth="Basic dXNlcjpwYXNz" cookies="" xsrf="" ua="forward-go-sdk" accept="application/json" content-type="" body=""

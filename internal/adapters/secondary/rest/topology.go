@@ -100,7 +100,7 @@ func (s *Topology) BackdateLinkOverrides(ctx context.Context, networkID, snapsho
 	if err != nil {
 		return nil, err
 	}
-	return backdate(ctx, s.client, "/api/networks/"+url.PathEscape(networkID)+"/link-overrides", "action", snapshotID, "Topology.BackdateLinkOverrides")
+	return backdate(ctx, s.client, "/api/networks/"+url.PathEscape(networkID)+"/link-overrides", snapshotID, "Topology.BackdateLinkOverrides", "action")
 }
 
 // NetworkOverrides returns the network's STAGED link overrides: the ones the

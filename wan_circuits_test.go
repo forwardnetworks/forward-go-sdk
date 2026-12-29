@@ -102,7 +102,7 @@ func TestWanCircuitsReplaceAllGuardsTheEmptyList(t *testing.T) {
 }
 
 // Backdate invalidates every snapshot from the named one onward, so: the
-// parameter is exactly what each controller maps (op= for the synthetic
+// parameter is exactly what each controller maps (action= and op= for the synthetic
 // collections, action= for link overrides), an empty snapshot is refused
 // before anything is sent, and the operation name marks it for audit hooks.
 func TestBackdateRoutesAndGuards(t *testing.T) {
@@ -130,11 +130,11 @@ func TestBackdateRoutesAndGuards(t *testing.T) {
 	ctx := context.Background()
 
 	want := map[domain.SyntheticNodeKind]string{
-		domain.SyntheticInternet:        "POST /api/networks/n1/internet-node?op=backdate&snapshotId=1021",
-		domain.SyntheticIntranet:        "POST /api/networks/n1/intranet-nodes?op=backdate&snapshotId=1021",
-		domain.SyntheticL3VPN:           "POST /api/networks/n1/l3-vpns?op=backdate&snapshotId=1021",
-		domain.SyntheticL2VPN:           "POST /api/networks/n1/l2-vpns?op=backdate&snapshotId=1021",
-		domain.SyntheticAdjacentNetwork: "POST /api/networks/n1/adjacent-networks?op=backdate&snapshotId=1021",
+		domain.SyntheticInternet:        "POST /api/networks/n1/internet-node?action=backdate&op=backdate&snapshotId=1021",
+		domain.SyntheticIntranet:        "POST /api/networks/n1/intranet-nodes?action=backdate&op=backdate&snapshotId=1021",
+		domain.SyntheticL3VPN:           "POST /api/networks/n1/l3-vpns?action=backdate&op=backdate&snapshotId=1021",
+		domain.SyntheticL2VPN:           "POST /api/networks/n1/l2-vpns?action=backdate&op=backdate&snapshotId=1021",
+		domain.SyntheticAdjacentNetwork: "POST /api/networks/n1/adjacent-networks?action=backdate&op=backdate&snapshotId=1021",
 	}
 	for kind, request := range want {
 		seen, ops = nil, nil
@@ -146,7 +146,7 @@ func TestBackdateRoutesAndGuards(t *testing.T) {
 		}
 	}
 	seen, ops = nil, nil
-	if _, err := hooked.WanCircuits.Backdate(ctx, "", "1021"); err != nil || seen[0] != "POST /api/networks/n1/wan-circuits?op=backdate&snapshotId=1021" || ops[0] != "WanCircuits.Backdate" {
+	if _, err := hooked.WanCircuits.Backdate(ctx, "", "1021"); err != nil || seen[0] != "POST /api/networks/n1/wan-circuits?action=backdate&op=backdate&snapshotId=1021" || ops[0] != "WanCircuits.Backdate" {
 		t.Fatalf("WanCircuits.Backdate: %v %v %v", seen, ops, err)
 	}
 	seen, ops = nil, nil

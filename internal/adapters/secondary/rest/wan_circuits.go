@@ -182,7 +182,7 @@ func (s *WanCircuits) ReplaceAll(ctx context.Context, networkID string, circuits
 // Backdate applies the network's CURRENT WAN circuits from snapshotID onward
 // and INVALIDATES every snapshot from that one on, so they reprocess and their
 // answers are unavailable until they finish. POST
-// .../wan-circuits?op=backdate&snapshotId= (WanCircuitService.backdateTo:
+// .../wan-circuits?action=backdate&op=backdate&snapshotId= (WanCircuitService.backdateTo:
 // repo.backdateTo, then invalidateAffectedSnapshots from the snapshot's
 // creation instant with no end). Needs MANAGE_COLLECTION_SOURCES and
 // INVALIDATE_SNAPSHOTS. Preview: not in the published spec.
@@ -194,17 +194,22 @@ func (s *WanCircuits) Backdate(ctx context.Context, networkID, snapshotID string
 	if err != nil {
 		return nil, err
 	}
-	return backdate(ctx, s.client, path, "op", snapshotID, "WanCircuits.Backdate")
+	return backdate(ctx, s.client, path, snapshotID, "WanCircuits.Backdate", "action", "op")
 }
 
-// backdate sends one backdate request. param is "op" for the synthetic
-// device collections and "action" for link overrides -- Forward is not
-// consistent -- and the operation name is what marks it destructive to a hook.
-func backdate(ctx context.Context, c *Client, path, param, snapshotID, operation string) (*ports.Response, error) {
+// backdate sends one backdate request. params name the query parameters that
+// carry "backdate". The synthetic device and WAN circuit controllers map
+// op=backdate up to stable 26.11.5 and action=backdate from 26.12, so those
+// send both (Spring ignores the one a handler does not ask for). The operation
+// name is what marks the request destructive to a hook.
+func backdate(ctx context.Context, c *Client, path, snapshotID, operation string, params ...string) (*ports.Response, error) {
 	if snapshotID = strings.TrimSpace(snapshotID); snapshotID == "" {
 		return nil, errors.New("forward: snapshot ID is required to backdate (an empty one would date nothing and still invalidate)")
 	}
-	query := url.Values{param: []string{"backdate"}, "snapshotId": []string{snapshotID}}
+	query := url.Values{"snapshotId": []string{snapshotID}}
+	for _, param := range params {
+		query.Set(param, "backdate")
+	}
 	req, err := c.NewRequest(ctx, http.MethodPost, path+"?"+query.Encode(), nil)
 	if err != nil {
 		return nil, err
